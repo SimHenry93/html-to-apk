@@ -1,57 +1,79 @@
 package com.example.htmltoapk;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
-import android.view.ViewGroup;
-import android.widget.Button;
-import android.widget.LinearLayout;
-import android.widget.TextView;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
-    private TextView fileInfo;
+    private static final int FILE_PICKER_REQUEST = 100;
+    private ValueCallback<Uri[]> filePathCallback;
+    private WebView webView;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        LinearLayout layout = new LinearLayout(this);
-        layout.setOrientation(LinearLayout.VERTICAL);
-        layout.setPadding(32, 48, 32, 32);
+        webView = new WebView(this);
+        webView.setBackgroundColor(0xFF0D1018);
 
-        TextView title = new TextView(this);
-        title.setText("HTML to APK");
-        title.setTextSize(28);
-        layout.addView(title);
+        webView.getSettings().setJavaScriptEnabled(true);
+        webView.getSettings().setDomStorageEnabled(true);
+        webView.getSettings().setAllowFileAccess(true);
+        webView.getSettings().setAllowContentAccess(true);
 
-        Button chooseButton = new Button(this);
-        chooseButton.setText("HTML 또는 ZIP 파일 선택");
-        layout.addView(chooseButton);
+        webView.setWebViewClient(new WebViewClient());
 
-        fileInfo = new TextView(this);
-        fileInfo.setText("선택된 파일 없음");
-        layout.addView(fileInfo);
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(
+                    WebView view,
+                    ValueCallback<Uri[]> callback,
+                    FileChooserParams params
+            ) {
+                if (filePathCallback != null) {
+                    filePathCallback.onReceiveValue(null);
+                }
 
-        chooseButton.setOnClickListener(view -> {
-            Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-            intent.addCategory(Intent.CATEGORY_OPENABLE);
-            intent.setType("*/*");
-            startActivityForResult(intent, 1);
+                filePathCallback = callback;
+
+                try {
+                    Intent intent = params.createIntent();
+                    startActivityForResult(intent, FILE_PICKER_REQUEST);
+                    return true;
+                } catch (ActivityNotFoundException exception) {
+                    filePathCallback = null;
+                    return false;
+                }
+            }
         });
 
-        setContentView(layout);
+        setContentView(webView);
+        webView.loadUrl("file:///android_asset/index.html");
     }
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
 
-        if (requestCode == 1 && resultCode == RESULT_OK && data != null) {
-            Uri uri = data.getData();
-            if (uri != null) {
-                fileInfo.setText("선택한 파일:\n" + uri.getLastPathSegment());
-            }
+        if (requestCode == FILE_PICKER_REQUEST && filePathCallback != null) {
+            Uri[] results = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
+            filePathCallback.onReceiveValue(results);
+            filePathCallback = null;
+        }
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (webView != null && webView.canGoBack()) {
+            webView.goBack();
+        } else {
+            super.onBackPressed();
         }
     }
 }
