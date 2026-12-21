@@ -41,22 +41,159 @@
         <section class="card preview-card"><div class="mini-label">앱 미리보기</div><div class="mock"><div class="mockbar"><i class="dot"></i><i class="dot"></i><i class="dot"></i></div><div class="mockline"></div><div class="mockline short"></div><div class="mockbtn"></div></div></section>
         <section class="card"><p class="side-title">시작하기 전에</p><div class="tip"><span class="tick">✓</span><span>HTML 파일이나 ZIP 파일을 준비해 주세요.</span></div><div class="tip"><span class="tick">✓</span><span>앱 이름과 패키지명은 나중에 변경하기 어려울 수 있어요.</span></div><div class="tip"><span class="tick">✓</span><span>아이콘은 선택 사항이며, 나중에 추가할 수 있어요.</span></div>
           <div class="summary"><div class="phone">▯</div><div><strong id="summaryName">내 웹 앱</strong><span id="summaryPackage">com.example.mywebapp</span></div></div>
-          <button class="build" id="buildButton" type="button">APK 만들기 요청</button><div class="status" id="status" role="status" aria-live="polite"></div><p class="notice">요청 화면 시안입니다. 빌드 서버 연결 후 APK가 생성돼요.</p>
+          <button class="build" id="buildButton" type="button">APK 만들기 요청</button><div class="status" id="status" role="status" aria-live="polite"></div><p class="notice">빌드 요청은 GitHub Actions에서 처리돼요.</p>
         </section>
       </aside>
     </div>
     <footer class="footer">HTML to APK · 브라우저 화면 시안</footer>
   </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    const $=id=>document.getElementById(id), project=$('projectFile'), drop=$('drop');
-    const formatSize=n=>n<1024?`${n} B`:n<1048576?`${(n/1024).toFixed(1)} KB`:`${(n/1048576).toFixed(1)} MB`;
-    function selectProject(file){if(!file)return;const ext=file.name.split('.').pop().toLowerCase();if(!['html','htm','zip'].includes(ext)){showStatus('HTML, HTM 또는 ZIP 파일을 선택해 주세요.',true);return}$('filename').textContent=file.name;$('filesize').textContent=formatSize(file.size);$('fileline').classList.add('show');hideStatus()}
-    $('browse').addEventListener('click',()=>project.click());project.addEventListener('change',e=>selectProject(e.target.files[0]));
-    ['dragenter','dragover'].forEach(type=>drop.addEventListener(type,e=>{e.preventDefault();drop.classList.add('over')}));['dragleave','drop'].forEach(type=>drop.addEventListener(type,e=>{e.preventDefault();drop.classList.remove('over')}));drop.addEventListener('drop',e=>selectProject(e.dataTransfer.files[0]));drop.addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')project.click()});
-    $('iconFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(!f.type.startsWith('image/'))return showStatus('이미지 파일을 선택해 주세요.',true);const img=document.createElement('img');img.alt='선택한 앱 아이콘';img.src=URL.createObjectURL(f);$('iconPreview').replaceChildren(img);hideStatus()});
-    $('appName').addEventListener('input',e=>$('summaryName').textContent=e.target.value||'앱 이름');$('packageName').addEventListener('input',e=>$('summaryPackage').textContent=e.target.value||'패키지명');
-    function showStatus(message,error=false){const el=$('status');el.textContent=message;el.className='status show'+(error?' error':'')}function hideStatus(){$('status').className='status'}
-    $('buildButton').addEventListener('click',()=>{if(!project.files[0])return showStatus('먼저 HTML 또는 ZIP 프로젝트를 선택해 주세요.',true);if(!$('appName').value.trim())return showStatus('앱 이름을 입력해 주세요.',true);if(!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test($('packageName').value.trim()))return showStatus('패키지명을 확인해 주세요. 예: com.example.myapp',true);if(!$('versionName').value.trim()||Number($('versionCode').value)<1)return showStatus('버전 정보를 확인해 주세요.',true);showStatus('입력한 설정이 확인됐어요. 실제 APK 생성에는 빌드 서버 연결이 필요합니다.')});
+    const SUPABASE_URL = 'https://nmbaxkxotnrionxhkeqr.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = '여기에 Supabase Publishable key를 넣으세요';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    const $ = id => document.getElementById(id);
+    const project = $('projectFile');
+    const drop = $('drop');
+    const formatSize = n => n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(1)} KB` : `${(n / 1048576).toFixed(1)} MB`;
+
+    function showStatus(message, error = false) {
+      const el = $('status');
+      el.textContent = message;
+      el.className = 'status show' + (error ? ' error' : '');
+    }
+
+    function hideStatus() {
+      $('status').className = 'status';
+    }
+
+    function selectProject(file) {
+      if (!file) return;
+      const ext = file.name.split('.').pop().toLowerCase();
+      if (!['html', 'htm', 'zip'].includes(ext)) {
+        showStatus('HTML, HTM 또는 ZIP 파일을 선택해 주세요.', true);
+        return;
+      }
+      $('filename').textContent = file.name;
+      $('filesize').textContent = formatSize(file.size);
+      $('fileline').classList.add('show');
+      hideStatus();
+    }
+
+    $('browse').addEventListener('click', () => project.click());
+    project.addEventListener('change', e => selectProject(e.target.files[0]));
+
+    ['dragenter', 'dragover'].forEach(type =>
+      drop.addEventListener(type, e => {
+        e.preventDefault();
+        drop.classList.add('over');
+      })
+    );
+
+    ['dragleave', 'drop'].forEach(type =>
+      drop.addEventListener(type, e => {
+        e.preventDefault();
+        drop.classList.remove('over');
+      })
+    );
+
+    drop.addEventListener('drop', e => {
+      const file = e.dataTransfer.files[0];
+      if (file) {
+        const transfer = new DataTransfer();
+        transfer.items.add(file);
+        project.files = transfer.files;
+        selectProject(file);
+      }
+    });
+
+    drop.addEventListener('click', e => {
+      if (e.target.tagName !== 'BUTTON') project.click();
+    });
+
+    $('iconFile').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showStatus('이미지 파일을 선택해 주세요.', true);
+        return;
+      }
+      const img = document.createElement('img');
+      img.alt = '선택한 앱 아이콘';
+      img.src = URL.createObjectURL(file);
+      $('iconPreview').replaceChildren(img);
+      hideStatus();
+    });
+
+    $('appName').addEventListener('input', e =>
+      $('summaryName').textContent = e.target.value || '앱 이름'
+    );
+    $('packageName').addEventListener('input', e =>
+      $('summaryPackage').textContent = e.target.value || '패키지명'
+    );
+
+    $('buildButton').addEventListener('click', async () => {
+      const file = project.files[0];
+      const appName = $('appName').value.trim();
+      const packageName = $('packageName').value.trim();
+      const versionName = $('versionName').value.trim();
+      const versionCode = $('versionCode').value.trim();
+      const button = $('buildButton');
+
+      if (!file) return showStatus('먼저 HTML 또는 ZIP 프로젝트를 선택해 주세요.', true);
+      if (!appName) return showStatus('앱 이름을 입력해 주세요.', true);
+      if (!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(packageName)) {
+        return showStatus('패키지명을 확인해 주세요. 예: com.example.myapp', true);
+      }
+      if (!versionName || Number(versionCode) < 1) {
+        return showStatus('버전 정보를 확인해 주세요.', true);
+      }
+      if (SUPABASE_PUBLISHABLE_KEY.includes('여기에')) {
+        return showStatus('먼저 코드 안의 Publishable key를 입력해야 해요.', true);
+      }
+
+      button.disabled = true;
+      showStatus('로그인하고 파일을 보내는 중이에요. 잠시 기다려 주세요.');
+
+      try {
+        let { data: { session } } = await supabaseClient.auth.getSession();
+
+        if (!session) {
+          const result = await supabaseClient.auth.signInAnonymously();
+          if (result.error) throw result.error;
+          session = result.data.session;
+        }
+
+        const form = new FormData();
+        form.append('projectFile', file);
+        form.append('appName', appName);
+        form.append('packageName', packageName);
+        form.append('versionName', versionName);
+        form.append('versionCode', versionCode);
+
+        const response = await fetch(`${SUPABASE_URL}/functions/v1/build-request`, {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_PUBLISHABLE_KEY,
+            'Authorization': `Bearer ${session.access_token}`
+          },
+          body: form
+        });
+
+        const result = await response.json();
+        if (!response.ok) {
+          throw new Error(result.error || result.message || '요청을 보낼 수 없어요.');
+        }
+
+        showStatus('빌드 요청을 보냈어요. GitHub Actions에서 APK를 만드는 중이에요.');
+      } catch (error) {
+        showStatus(`요청 실패: ${error.message}`, true);
+      } finally {
+        button.disabled = false;
+      }
+    });
   </script>
 </body>
 </html>
