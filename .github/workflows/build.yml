@@ -2,6 +2,31 @@ name: Build APK
 
 on:
   workflow_dispatch:
+    inputs:
+      job_id:
+        description: Build job ID
+        required: true
+        type: string
+      app_name:
+        description: App name
+        required: true
+        type: string
+      package_name:
+        description: Package name
+        required: true
+        type: string
+      version_name:
+        description: Version name
+        required: true
+        type: string
+      version_code:
+        description: Version code
+        required: true
+        type: string
+      html_path:
+        description: Uploaded HTML or ZIP path
+        required: true
+        type: string
 
 jobs:
   build:
@@ -25,10 +50,89 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
+      - name: Put uploaded website into the app
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          HTML_PATH: ${{ inputs.html_path }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import shutil
+          import urllib.parse
+          import urllib.request
+          import zipfile
+          from pathlib import Path, PurePosixPath
+
+          base = os.environ["SUPABASE_URL"].rstrip("/")
+          key = os.environ["SUPABASE_SECRET_KEY"]
+          path = urllib.parse.quote(os.environ["HTML_PATH"], safe="/")
+          url = f"{base}/storage/v1/object/html-files/{path}"
+
+          request = urllib.request.Request(url, headers={"apikey": key})
+          data = urllib.request.urlopen(request).read()
+
+          assets = Path("app/src/main/assets")
+          shutil.rmtree(assets, ignore_errors=True)
+          assets.mkdir(parents=True)
+
+          if os.environ["HTML_PATH"].lower().endswith(".zip"):
+              archive = Path("/tmp/site.zip")
+              archive.write_bytes(data)
+
+              with zipfile.ZipFile(archive) as z:
+                  files = [n for n in z.namelist()
+                           if not n.endswith("/")
+                           and ".." not in PurePosixPath(n).parts]
+                  indexes = [n for n in files
+                             if PurePosixPath(n).name.lower() == "index.html"]
+                  if not indexes:
+                      raise Exception("ZIP 안에 index.html 파일이 없어요.")
+
+                  index = next((n for n in indexes
+                                if str(PurePosixPath(n).parent) == "."), indexes[0])
+                  folder = PurePosixPath(index).parent
+
+                  for name in files:
+                      item = PurePosixPath(name)
+                      if folder != PurePosixPath("."):
+                          if not item.is_relative_to(folder):
+                              continue
+                          item = item.relative_to(folder)
+                      target = assets.joinpath(*item.parts)
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      target.write_bytes(z.read(name))
+          else:
+              (assets / "index.html").write_bytes(data)
+          PY
+
       - name: Build APK
         run: gradle assembleDebug
 
-      - name: Save APK
+      - name: Save APK in Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          JOB_ID: ${{ inputs.job_id }}
+        run: |
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          curl --fail-with-body -X POST \
+            "$SUPABASE_URL/storage/v1/object/apk-files/$JOB_ID/app-debug.apk" \
+            -H "apikey: $SUPABASE_SECRET_KEY" \
+            -H "Authorization: Bearer $SUPABASE_SECRET_KEY" \
+            -H "Content-Type: application/vnd.android.package-archive" \
+            -H "x-upsert: true" \
+            --data-binary "@$APK"
+
+          curl --fail-with-body -X PATCH \
+            "$SUPABASE_URL/rest/v1/build_jobs?id=eq.$JOB_ID" \
+            -H "apikey: $SUPABASE_SECRET_KEY" \
+            -H "Authorization: Bearer $SUPABASE_SECRET_KEY" \
+            -H "Content-Type: application/json" \
+            -H "Prefer: return=minimal" \
+            -d "{\"status\":\"completed\",\"apk_path\":\"$JOB_ID/app-debug.apk\"}"
+
+      - name: Save a backup APK
         uses: actions/upload-artifact@v4
         with:
           name: html-to-apk
