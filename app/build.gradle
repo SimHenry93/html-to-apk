@@ -2,15 +2,21 @@ plugins {
     id 'com.android.application'
 }
 
+def buildAppName = (findProperty('appName') ?: 'HTML to APK').toString()
+def buildPackageName = (findProperty('packageName') ?: 'com.example.htmltoapk').toString()
+def buildVersionName = (findProperty('versionName') ?: '1.0').toString()
+def buildVersionCode = (findProperty('versionCode') ?: '1').toString().toInteger()
+
 android {
     namespace 'com.example.htmltoapk'
     compileSdk 35
 
     defaultConfig {
-        applicationId 'com.example.htmltoapk'
+        applicationId buildPackageName
         minSdk 23
         targetSdk 35
-        versionCode 1
-        versionName '1.0'
+        versionCode buildVersionCode
+        versionName buildVersionName
+        manifestPlaceholders = [appLabel: buildAppName]
     }
 }
