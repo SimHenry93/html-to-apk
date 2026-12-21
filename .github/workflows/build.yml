@@ -81,16 +81,24 @@ jobs:
               archive.write_bytes(data)
 
               with zipfile.ZipFile(archive) as z:
-                  files = [n for n in z.namelist()
-                           if not n.endswith("/")
-                           and ".." not in PurePosixPath(n).parts]
-                  indexes = [n for n in files
-                             if PurePosixPath(n).name.lower() == "index.html"]
+                  files = [
+                      n for n in z.namelist()
+                      if not n.endswith("/")
+                      and ".." not in PurePosixPath(n).parts
+                  ]
+                  indexes = [
+                      n for n in files
+                      if PurePosixPath(n).name.lower() == "index.html"
+                  ]
+
                   if not indexes:
                       raise Exception("ZIP 안에 index.html 파일이 없어요.")
 
-                  index = next((n for n in indexes
-                                if str(PurePosixPath(n).parent) == "."), indexes[0])
+                  index = next(
+                      (n for n in indexes
+                       if str(PurePosixPath(n).parent) == "."),
+                      indexes[0]
+                  )
                   folder = PurePosixPath(index).parent
 
                   for name in files:
@@ -99,6 +107,7 @@ jobs:
                           if not item.is_relative_to(folder):
                               continue
                           item = item.relative_to(folder)
+
                       target = assets.joinpath(*item.parts)
                       target.parent.mkdir(parents=True, exist_ok=True)
                       target.write_bytes(z.read(name))
@@ -107,7 +116,12 @@ jobs:
           PY
 
       - name: Build APK
-        run: gradle assembleDebug
+        env:
+          APP_NAME: ${{ inputs.app_name }}
+          PACKAGE_NAME: ${{ inputs.package_name }}
+          VERSION_NAME: ${{ inputs.version_name }}
+          VERSION_CODE: ${{ inputs.version_code }}
+        run: gradle assembleDebug -PappName="$APP_NAME" -PpackageName="$PACKAGE_NAME" -PversionName="$VERSION_NAME" -PversionCode="$VERSION_CODE"
 
       - name: Save APK in Supabase
         env:
@@ -116,10 +130,10 @@ jobs:
           JOB_ID: ${{ inputs.job_id }}
         run: |
           APK="app/build/outputs/apk/debug/app-debug.apk"
+
           curl --fail-with-body -X POST \
             "$SUPABASE_URL/storage/v1/object/apk-files/$JOB_ID/app-debug.apk" \
             -H "apikey: $SUPABASE_SECRET_KEY" \
-            -H "Authorization: Bearer $SUPABASE_SECRET_KEY" \
             -H "Content-Type: application/vnd.android.package-archive" \
             -H "x-upsert: true" \
             --data-binary "@$APK"
@@ -127,7 +141,6 @@ jobs:
           curl --fail-with-body -X PATCH \
             "$SUPABASE_URL/rest/v1/build_jobs?id=eq.$JOB_ID" \
             -H "apikey: $SUPABASE_SECRET_KEY" \
-            -H "Authorization: Bearer $SUPABASE_SECRET_KEY" \
             -H "Content-Type: application/json" \
             -H "Prefer: return=minimal" \
             -d "{\"status\":\"completed\",\"apk_path\":\"$JOB_ID/app-debug.apk\"}"
