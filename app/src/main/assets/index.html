@@ -41,7 +41,7 @@
         <section class="card preview-card"><div class="mini-label">앱 미리보기</div><div class="mock"><div class="mockbar"><i class="dot"></i><i class="dot"></i><i class="dot"></i></div><div class="mockline"></div><div class="mockline short"></div><div class="mockbtn"></div></div></section>
         <section class="card"><p class="side-title">시작하기 전에</p><div class="tip"><span class="tick">✓</span><span>HTML 파일이나 ZIP 파일을 준비해 주세요.</span></div><div class="tip"><span class="tick">✓</span><span>앱 이름과 패키지명은 나중에 변경하기 어려울 수 있어요.</span></div><div class="tip"><span class="tick">✓</span><span>아이콘은 선택 사항이며, 나중에 추가할 수 있어요.</span></div>
           <div class="summary"><div class="phone">▯</div><div><strong id="summaryName">내 웹 앱</strong><span id="summaryPackage">com.example.mywebapp</span></div></div>
-          <button class="build" id="buildButton" type="button">APK 만들기 요청</button><div class="status" id="status" role="status" aria-live="polite"></div><p class="notice">빌드 요청은 GitHub Actions에서 처리돼요.</p>
+          <button class="build" id="buildButton" type="button">APK 만들기 요청</button><div class="status" id="status" role="status" aria-live="polite"></div><p class="notice">빌드가 끝나면 여기서 APK를 받을 수 있어요.</p>
         </section>
       </aside>
     </div>
@@ -51,7 +51,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     const SUPABASE_URL = 'https://nmbaxkxotnrionxhkeqr.supabase.co';
-    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_0BISUGuNhZDqNTOYQBFs0g_KHw91OLh';
+    const SUPABASE_PUBLISHABLE_KEY = '여기에_네_Publishable_key를_넣으세요';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
     const $ = id => document.getElementById(id);
@@ -150,12 +150,12 @@
       if (!versionName || Number(versionCode) < 1) {
         return showStatus('버전 정보를 확인해 주세요.', true);
       }
-      if (SUPABASE_PUBLISHABLE_KEY.includes('여기에')) {
-        return showStatus('먼저 코드 안의 Publishable key를 입력해야 해요.', true);
+      if (SUPABASE_PUBLISHABLE_KEY.includes('여기에_네_')) {
+        return showStatus('Publishable key를 코드에 넣어야 해요.', true);
       }
 
       button.disabled = true;
-      showStatus('로그인하고 파일을 보내는 중이에요. 잠시 기다려 주세요.');
+      showStatus('로그인하고 파일을 보내는 중이에요.');
 
       try {
         let { data: { session } } = await supabaseClient.auth.getSession();
@@ -187,7 +187,47 @@
           throw new Error(result.error || result.message || '요청을 보낼 수 없어요.');
         }
 
-        showStatus('빌드 요청을 보냈어요. GitHub Actions에서 APK를 만드는 중이에요.');
+        const jobId = result.job_id || result.jobId || result.id;
+        if (!jobId) throw new Error('빌드 번호를 받지 못했어요.');
+
+        showStatus('APK를 만드는 중이에요. 완료될 때까지 기다려 주세요.');
+
+        for (let i = 0; i < 240; i++) {
+          await new Promise(resolve => setTimeout(resolve, 5000));
+
+          const statusResponse = await fetch(
+            `${SUPABASE_URL}/functions/v1/build-status`,
+            {
+              method: 'POST',
+              headers: {
+                'apikey': SUPABASE_PUBLISHABLE_KEY,
+                'Authorization': `Bearer ${session.access_token}`,
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({ job_id: jobId })
+            }
+          );
+
+          const statusResult = await statusResponse.json();
+          if (!statusResponse.ok) {
+            throw new Error(statusResult.error || '빌드 상태를 확인하지 못했어요.');
+          }
+
+          if (statusResult.status === 'completed' && statusResult.download_url) {
+            const link = document.createElement('a');
+            link.href = statusResult.download_url;
+            link.textContent = 'APK 다운로드';
+            link.download = `${appName}.apk`;
+            link.style.cssText = 'display:inline-block;margin-top:10px;padding:10px 14px;background:#a8f06a;color:#15200e;border-radius:8px;font-weight:bold;text-decoration:none';
+            $('status').replaceChildren(
+              document.createTextNode('APK가 완성됐어요. '),
+              link
+            );
+            return;
+          }
+        }
+
+        throw new Error('빌드가 오래 걸리고 있어요. GitHub Actions에서 확인해 주세요.');
       } catch (error) {
         showStatus(`요청 실패: ${error.message}`, true);
       } finally {
