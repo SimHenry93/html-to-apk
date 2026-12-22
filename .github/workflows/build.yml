@@ -66,6 +66,8 @@ jobs:
           from pathlib import Path, PurePosixPath
 
           base = os.environ["SUPABASE_URL"].rstrip("/")
+          print(f"Supabase project URL: {base}")
+
           key = os.environ["SUPABASE_SECRET_KEY"]
           html_path = os.environ["HTML_PATH"]
           encoded_path = urllib.parse.quote(html_path, safe="/")
