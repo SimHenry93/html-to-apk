@@ -545,6 +545,83 @@ footer {
     transition:none !important;
   }
 }
+
+/* 프로젝트 포인트 상점 */
+:root { --accent-start:#477eff; --accent-end:#7869ee; }
+:root[data-theme="sunset"] {
+  --accent-start:#e8678c; --accent-end:#e99845;
+  --blue:#f18a9e; --violet:#f0a65a;
+}
+:root[data-theme="ocean"] {
+  --accent-start:#087f9d; --accent-end:#29ae94;
+  --blue:#43bcd5; --violet:#50d5b0;
+}
+.start,.build { background:linear-gradient(110deg,var(--accent-start),var(--accent-end)); }
+.points-bar { display:flex; align-items:center; justify-content:space-between;
+  gap:12px; margin:18px 0; padding:14px 16px; border:1px solid var(--border);
+  border-radius:16px; background:var(--surface); }
+.points-bar strong { color:var(--mint); }
+.shop-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; }
+.shop-card { padding:18px; border:1px solid var(--border); border-radius:18px;
+  background:var(--surface); display:flex; flex-direction:column; gap:10px; }
+.shop-swatch { height:68px; border-radius:12px; }
+.shop-card h2,.shop-card p { margin:0; }
+.shop-card p { color:var(--muted); font-size:13px; }
+.shop-action { padding:10px 14px; border:1px solid var(--border); border-radius:10px;
+  background:var(--surface2); color:var(--text); font-weight:700; }
+.shop-card .shop-action { margin-top:auto; }
+.shop-message { margin:14px 0; color:var(--muted); min-height:1.5em; }
+.shop-color { display:flex; align-items:center; gap:10px; margin:12px 0; }
+.shop-color input { width:45px; height:36px; border:0; background:transparent; }
+
+/* 상단 포인트와 하단 내비게이션 */
+.layout { padding-bottom:calc(115px + env(safe-area-inset-bottom, 0px)); }
+.point-chip { display:flex; align-items:center; gap:6px; padding:6px 10px;
+  border:1px solid #78e6be50; border-radius:999px; background:#78e6be12;
+  color:var(--mint); font-size:12px; white-space:nowrap; }
+.point-symbol { font-size:16px; line-height:1; }
+.point-label { color:var(--muted); font-size:11px; }
+.bottom-nav { position:fixed; z-index:20; bottom:calc(10px + env(safe-area-inset-bottom, 0px));
+  left:50%; transform:translateX(-50%); width:min(480px, calc(100% - 24px));
+  display:grid; grid-template-columns:repeat(3,1fr); gap:5px; padding:7px;
+  border:1px solid #7180ad55; border-radius:22px; background:#1a2032f5;
+  box-shadow:0 8px 32px #0006; backdrop-filter:blur(16px); }
+.bottom-nav button { display:flex; flex-direction:column; align-items:center;
+  justify-content:center; gap:3px; min-height:52px; border:0; border-radius:15px;
+  color:var(--muted); background:transparent; font-size:12px; font-weight:650;
+  transition:background .2s,color .2s,transform .2s; }
+.bottom-nav button svg { width:22px; height:22px; fill:none; stroke:currentColor;
+  stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.bottom-nav button.active { color:#fff;
+  background:linear-gradient(120deg,var(--accent-start),var(--accent-end)); }
+.bottom-nav button:active { transform:scale(.96); }
+@media(max-width:430px) {
+  .brand { font-size:16px; gap:8px; }
+  .point-label { display:none; }
+}
+
+.purchase-overlay { position:fixed; inset:0; z-index:100; display:grid; place-items:center;
+  padding:20px; background:#070b19aa; backdrop-filter:blur(7px); }
+.purchase-dialog { width:min(390px,100%); padding:24px; border:1px solid var(--border);
+  border-radius:24px; background:var(--surface); box-shadow:0 24px 70px #0007;
+  animation:purchaseIn .24s ease-out; }
+@keyframes purchaseIn { from { opacity:0; transform:translateY(12px) scale(.96); }
+  to { opacity:1; transform:translateY(0) scale(1); } }
+.purchase-dialog h2 { margin:8px 0; font-size:22px; }
+.purchase-dialog p { color:var(--muted); margin:0 0 20px; }
+.purchase-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.purchase-actions button { padding:12px; border-radius:12px; font-weight:700; }
+.purchase-cancel { background:var(--surface2); border:1px solid var(--border); color:var(--text); }
+.purchase-confirm { border:0; color:white; background:linear-gradient(110deg,var(--accent-start),var(--accent-end)); }
+@media(prefers-reduced-motion:reduce) { .purchase-dialog { animation:none; } }
+
+/* 화면 전환 */
+#home, #menuPage, #shopPage, #choosePage, #builder {
+  transform-origin: center top;
+}
+@media(prefers-reduced-motion:reduce) {
+  .bottom-nav button { transition:none; }
+}
 </style>
 </head>
 
@@ -565,7 +642,11 @@ footer {
     </div>
     HTML to APK
   </div>
-  <span class="top-note">Android Builder</span>
+  <div class="point-chip" aria-label="프로젝트 포인트">
+    <span class="point-symbol" aria-hidden="true">✦</span>
+    <span class="point-label">포인트</span>
+    <strong id="pointBalance">···</strong>
+  </div>
 </header>
 
 <!-- 홈 화면 -->
@@ -589,10 +670,38 @@ footer {
     ＋ 새 프로젝트 시작
   </button>
 
+</section>
+
+<section id="menuPage" hidden>
+  <div class="hero">
+    <div class="eyebrow">Project Menu</div>
+    <h1>프로젝트 메뉴</h1>
+    <p class="muted">새 APK를 만들거나 저장된 프로젝트를 관리하세요.</p>
+  </div>
+  <button class="start" id="menuStart" type="button">＋ 새 프로젝트 시작</button>
   <section class="saved">
     <h2>내 프로젝트</h2>
     <div class="saved-list" id="savedList"></div>
   </section>
+</section>
+
+<section id="shopPage" hidden>
+  <button class="back" id="shopBack" type="button">← 처음으로</button>
+  <div class="hero">
+    <div class="eyebrow">Design Shop</div>
+    <h1>디자인 상점</h1>
+    <p class="muted">APK 빌드가 성공할 때마다 10P를 받아요.</p>
+  </div>
+  <div class="points-bar">
+    <span>보유 포인트 · <strong id="shopBalance">불러오는 중</strong></span>
+  </div>
+  <div class="shop-grid" id="shopItems"></div>
+  <div class="shop-color" id="customControls" hidden>
+    <label for="accentColor">내 색상</label>
+    <input type="color" id="accentColor" value="#6395ff">
+    <button class="shop-action" id="applyColor" type="button">색상 적용</button>
+  </div>
+  <p class="shop-message" id="shopMessage" role="status" aria-live="polite"></p>
 </section>
 
 <!-- 새 프로젝트 화면 -->
@@ -791,6 +900,32 @@ footer {
 
 </main>
 
+<nav class="bottom-nav" aria-label="하단 메뉴">
+  <button type="button" data-route="menu">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+    <span>메뉴</span>
+  </button>
+  <button type="button" data-route="shop">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l2-6h14l2 6M4 10v11h16V10M9 21v-7h6v7M3 9c0 4 6 4 6 0 0 4 6 4 6 0 0 4 6 4 6 0"/></svg>
+    <span>상점</span>
+  </button>
+  <button type="button" data-route="home">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+    <span>메인</span>
+  </button>
+</nav>
+
+<div id="purchaseOverlay" class="purchase-overlay" hidden>
+  <div class="purchase-dialog" role="dialog" aria-modal="true" aria-labelledby="purchaseTitle" aria-describedby="purchaseDetail">
+    <div class="eyebrow">Design Shop</div>
+    <h2 id="purchaseTitle">디자인 구매</h2>
+    <p id="purchaseDetail"></p>
+    <div class="purchase-actions">
+      <button class="purchase-cancel" id="purchaseCancel" type="button">취소</button>
+      <button class="purchase-confirm" id="purchaseConfirm" type="button">구매하기</button>
+    </div>
+  </div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
@@ -986,6 +1121,50 @@ function showBuilder(selectedMode, project = null) {
   }
 }
 
+let lastScreenRoute = null;
+let screenAnimation = null;
+const tabOrder = ["menu", "shop", "home"];
+
+function screenTab(route) {
+  if (route === "home" || route === "shop" || route === "menu") return route;
+  return "menu";
+}
+
+function screenDepth(route) {
+  if (["home", "shop", "menu"].includes(route)) return 0;
+  if (route === "new") return 1;
+  return 2;
+}
+
+function slideScreen(route) {
+  const previous = lastScreenRoute;
+  lastScreenRoute = route;
+  if (screenAnimation) {
+    screenAnimation.cancel();
+    screenAnimation = null;
+  }
+  if (previous === null || previous === route ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const ids = ["home", "menuPage", "shopPage", "choosePage", "builder"];
+  const page = ids.map(id => $(id)).find(el => !el.hidden);
+  if (!page || !page.animate) return;
+
+  let direction;
+  if (screenDepth(route) !== screenDepth(previous)) {
+    direction = screenDepth(route) > screenDepth(previous) ? 1 : -1;
+  } else if (screenTab(route) !== screenTab(previous)) {
+    direction = tabOrder.indexOf(screenTab(route)) > tabOrder.indexOf(screenTab(previous)) ? 1 : -1;
+  } else {
+    direction = 1;
+  }
+
+  screenAnimation = page.animate([
+    { transform: "translateX(" + (direction * 32) + "px)", opacity: 0 },
+    { transform: "translateX(0)", opacity: 1 }
+  ], { duration: 320, easing: "cubic-bezier(.22,.8,.24,1)" });
+}
+
 function renderRoute() {
   const route = location.hash.slice(1) || "home";
   const page = $("choosePage");
@@ -996,8 +1175,24 @@ function renderRoute() {
   $("home").hidden = true;
   page.hidden = true;
   $("builder").hidden = true;
+  $("shopPage").hidden = true;
+  $("menuPage").hidden = true;
+  const activeTab = route === "shop" ? "shop" :
+    route === "home" ? "home" : "menu";
+  document.querySelectorAll("[data-route]").forEach(button => {
+    const active = button.dataset.route === activeTab;
+    button.classList.toggle("active", active);
+    if (active) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  });
 
-  if (route === "new") {
+  if (route === "menu") {
+    $("menuPage").hidden = false;
+    renderProjects();
+  } else if (route === "shop") {
+    $("shopPage").hidden = false;
+    void refreshPoints();
+  } else if (route === "new") {
     page.hidden = false;
 
     window.scrollTo(0, 0);
@@ -1032,8 +1227,14 @@ function renderRoute() {
   }
 
   window.scrollTo(0, 0);
+  slideScreen(route);
 }
 
+$("menuStart").onclick = () => navigate("new");
+document.querySelectorAll("[data-route]").forEach(button => {
+  button.onclick = () => navigate(button.dataset.route);
+});
+$("shopBack").onclick = () => navigate("home");
 $("showChoices").onclick = () => navigate("new");
 $("chooseBack").onclick = () => navigate("home");
 
@@ -1045,6 +1246,35 @@ $("backHome").onclick = () => {
 };
 
 window.addEventListener("hashchange", renderRoute);
+
+// 메인 탭에서 가로로 넘기면 옆 탭으로 이동합니다.
+let swipeStart = null;
+document.addEventListener("touchstart", event => {
+  const route = location.hash.slice(1) || "home";
+  if (building || !$("purchaseOverlay").hidden || !tabOrder.includes(route) ||
+      event.touches.length !== 1 ||
+      event.target.closest("input,textarea,select,button,a,label,[contenteditable]")) {
+    swipeStart = null;
+    return;
+  }
+  const touch = event.touches[0];
+  swipeStart = { x:touch.clientX, y:touch.clientY, route };
+}, { passive:true });
+
+document.addEventListener("touchend", event => {
+  if (!swipeStart || !event.changedTouches.length) return;
+  const start = swipeStart;
+  swipeStart = null;
+  const touch = event.changedTouches[0];
+  const dx = touch.clientX - start.x;
+  const dy = touch.clientY - start.y;
+  if (building || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  if ((location.hash.slice(1) || "home") !== start.route) return;
+  const next = tabOrder.indexOf(start.route) + (dx < 0 ? 1 : -1);
+  if (next >= 0 && next < tabOrder.length) navigate(tabOrder[next]);
+}, { passive:true });
+document.addEventListener("touchcancel", () => { swipeStart = null; }, { passive:true });
+
 
 $("browse").onclick = () => $("projectFile").click();
 
@@ -1143,9 +1373,9 @@ async function readResponse(response) {
 
 function makeApkFilename(appName) {
   const safeName = appName
-    .replace(/[\\\\/:*?"<>|\\x00-\\x1f]/g, "_")
+    .replace(/[\\/:*?"<>|\x00-\x1f]/g, "_")
     .trim()
-    .replace(/\\.apk$/i, "")
+    .replace(/\.apk$/i, "")
     .slice(0, 80);
 
   return (safeName || "앱") + ".apk";
@@ -1173,7 +1403,7 @@ $("buildButton").onclick = async () => {
 
   if (
     !file ||
-    !/\\.(html?|zip)$/i.test(file.name) ||
+    !/\.(html?|zip)$/i.test(file.name) ||
     file.size > 52428800 ||
     file.size === 0
   ) {
@@ -1192,7 +1422,7 @@ $("buildButton").onclick = async () => {
     return;
   }
 
-  if (!/^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$/.test(packageName)) {
+  if (!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(packageName)) {
     status("패키지명을 확인하세요. 예: com.example.myapp", true);
     return;
   }
@@ -1220,23 +1450,7 @@ $("buildButton").onclick = async () => {
   status("파일을 보내는 중이에요.");
 
   try {
-    const sessionResult = await client.auth.getSession();
-
-    if (sessionResult.error) throw sessionResult.error;
-
-    let session = sessionResult.data.session;
-
-    if (!session) {
-      const login = await client.auth.signInAnonymously();
-
-      if (login.error) throw login.error;
-
-      session = login.data.session;
-    }
-
-    if (!session) {
-      throw new Error("로그인 세션을 받지 못했어요.");
-    }
+    const session = await ensureSession();
 
     const form = new FormData();
 
@@ -1288,6 +1502,7 @@ $("buildButton").onclick = async () => {
       }
 
       if (state.status === "completed" && state.download_url) {
+        void refreshPoints();
         if (mode === "project") {
           saveProject(record);
 
@@ -1332,7 +1547,158 @@ $("buildButton").onclick = async () => {
   }
 };
 
+// 인증 세션과 포인트는 Supabase에서 관리합니다.
+let sessionPromise = null;
+function ensureSession() {
+  if (!sessionPromise) {
+    sessionPromise = (async () => {
+      const current = await client.auth.getSession();
+      if (current.error) throw current.error;
+      if (current.data.session) return current.data.session;
+      const login = await client.auth.signInAnonymously();
+      if (login.error) throw login.error;
+      if (!login.data.session) throw new Error("로그인 세션을 받지 못했어요.");
+      return login.data.session;
+    })().finally(() => { sessionPromise = null; });
+  }
+  return sessionPromise;
+}
+
+const shopProducts = [
+  { id:"default", name:"기본 디자인", price:0, colors:"#477eff,#7869ee" },
+  { id:"sunset", name:"노을 디자인", price:30, colors:"#e8678c,#e99845" },
+  { id:"ocean", name:"바다 디자인", price:50, colors:"#087f9d,#29ae94" },
+  { id:"custom_color", name:"내 색상 설정", price:80, colors:"#6395ff,#a58aff" }
+];
+let pointsState = null;
+let shopBusy = false;
+
+function applyPointsState(data) {
+  pointsState = data;
+  const root = document.documentElement;
+  root.dataset.theme = data.theme;
+  root.style.removeProperty("--accent-start");
+  root.style.removeProperty("--accent-end");
+  if (data.theme === "custom_color" && /^#[0-9a-f]{6}$/i.test(data.accent)) {
+    root.style.setProperty("--accent-start", data.accent);
+    root.style.setProperty("--accent-end", "#7869ee");
+  }
+  $("pointBalance").textContent = data.balance + "P";
+  $("shopBalance").textContent = data.balance + "P";
+  $("customControls").hidden = !data.unlocks.includes("custom_color");
+  $("accentColor").value = data.accent || "#6395ff";
+  renderShop();
+}
+
+function renderShop() {
+  const list = $("shopItems");
+  list.replaceChildren();
+  if (!pointsState) return;
+  shopProducts.forEach(product => {
+    const owned = product.id === "default" || pointsState.unlocks.includes(product.id);
+    const equipped = pointsState.theme === product.id;
+    const card = document.createElement("article");
+    card.className = "shop-card";
+    const swatch = document.createElement("div");
+    swatch.className = "shop-swatch";
+    swatch.style.background = "linear-gradient(120deg," + product.colors + ")";
+    const title = document.createElement("h2");
+    title.textContent = product.name;
+    const detail = document.createElement("p");
+    detail.textContent = owned ? "보유 중" : product.price + "P";
+    const action = document.createElement("button");
+    action.className = "shop-action";
+    action.type = "button";
+    action.disabled = shopBusy || equipped;
+    action.textContent = equipped ? "사용 중" : owned ? "적용하기" : "구매하기";
+    action.onclick = () => shopAction(product.id, owned);
+    card.append(swatch, title, detail, action);
+    list.append(card);
+  });
+}
+
+async function pointsRpc(name, args = {}) {
+  await ensureSession();
+  const { data, error } = await client.rpc(name, args);
+  if (error) throw error;
+  return data;
+}
+
+async function refreshPoints() {
+  if (shopBusy) return;
+  try {
+    applyPointsState(await pointsRpc("project_points_state"));
+  } catch {
+    $("pointBalance").textContent = pointsState ? pointsState.balance + "P" : "확인 불가";
+    $("shopMessage").textContent = "포인트를 불러오지 못했어요. Supabase SQL 설정과 연결을 확인해 주세요.";
+  }
+}
+
+function confirmPurchase(product) {
+  return new Promise(resolve => {
+    const overlay = $("purchaseOverlay");
+    const previous = document.activeElement;
+    $("purchaseTitle").textContent = product.name + " 구매";
+    $("purchaseDetail").textContent = product.price + "P를 사용해 구매할까요? 현재 잔액은 " +
+      (pointsState?.balance ?? 0) + "P예요.";
+    overlay.hidden = false;
+    function finish(answer) {
+      overlay.hidden = true;
+      $("purchaseCancel").onclick = null;
+      $("purchaseConfirm").onclick = null;
+      overlay.onclick = null;
+      document.removeEventListener("keydown", keydown);
+      if (previous?.isConnected) previous.focus();
+      resolve(answer);
+    }
+    function keydown(event) {
+      if (event.key === "Escape") { event.preventDefault(); finish(false); }
+      if (event.key === "Tab") {
+        event.preventDefault();
+        const next = document.activeElement === $("purchaseCancel") ? $("purchaseConfirm") : $("purchaseCancel");
+        next.focus();
+      }
+    }
+    $("purchaseCancel").onclick = () => finish(false);
+    $("purchaseConfirm").onclick = () => finish(true);
+    overlay.onclick = event => { if (event.target === overlay) finish(false); };
+    document.addEventListener("keydown", keydown);
+    $("purchaseCancel").focus();
+  });
+}
+
+async function shopAction(id, owned, color = null) {
+  if (shopBusy) return;
+  shopBusy = true;
+  renderShop();
+  $("applyColor").disabled = true;
+  $("shopMessage").textContent = "처리 중이에요.";
+  try {
+    if (!owned) {
+      const product = shopProducts.find(p => p.id === id);
+      if (!(await confirmPurchase(product))) {
+        $("shopMessage").textContent = "";
+        return;
+      }
+      applyPointsState(await pointsRpc("project_points_buy", { p_item:id }));
+      $("shopMessage").textContent = "구매했어요. 적용하기를 눌러 주세요.";
+    } else {
+      const accent = id === "custom_color" ? (color || $("accentColor").value) : null;
+      applyPointsState(await pointsRpc("project_points_equip", { p_theme:id, p_accent:accent }));
+      $("shopMessage").textContent = "디자인을 적용했어요.";
+    }
+  } catch (error) {
+    $("shopMessage").textContent = "처리 실패: " + (error.message || "연결을 확인해 주세요.");
+  } finally {
+    shopBusy = false;
+    $("applyColor").disabled = false;
+    renderShop();
+  }
+}
+$("applyColor").onclick = () => shopAction("custom_color", true, $("accentColor").value);
+
 renderRoute();
+void refreshPoints();
 </script>
 
 </body>
