@@ -32,7 +32,6 @@ body {
 
 button, input { font: inherit; }
 button { cursor: pointer; }
-
 [hidden] { display: none !important; }
 
 .layout {
@@ -88,7 +87,6 @@ h2 {
 }
 
 p { margin: 0; }
-
 .hero { margin-bottom: 25px; }
 
 .start {
@@ -195,7 +193,7 @@ p { margin: 0; }
   margin-bottom: 18px;
 }
 
-.sub, .help { font-size: 13px; }
+.sub { font-size: 13px; }
 
 .drop {
   display: grid;
@@ -256,7 +254,12 @@ label {
 }
 
 .input:focus { border-color: var(--blue); }
-.input[readonly] { color: var(--muted); }
+
+.input[readonly] {
+  color: var(--muted);
+  background: #20283a;
+  cursor: default;
+}
 
 .help {
   margin-top: 6px;
@@ -310,6 +313,7 @@ label {
   padding: 14px;
   border-radius: 12px;
   background: #111722;
+  overflow-wrap: anywhere;
 }
 
 .summary span {
@@ -416,7 +420,6 @@ footer {
 </section>
 
 <section id="builder" hidden>
-
   <button class="back" id="backHome">← 처음으로</button>
 
   <div class="hero">
@@ -426,9 +429,7 @@ footer {
   </div>
 
   <div class="grid">
-
     <div>
-
       <section class="card">
         <h2>웹 프로젝트</h2>
         <p class="sub">HTML 파일 하나 또는 웹 프로젝트 ZIP을 선택하세요.</p>
@@ -450,17 +451,14 @@ footer {
         >
 
         <div class="fileline" id="fileline" hidden></div>
-
         <p class="help">ZIP 안의 시작 화면은 index.html이어야 해요.</p>
       </section>
 
       <section class="card">
-
         <h2>앱 정보</h2>
         <p class="sub">APK에 표시할 정보를 입력하세요.</p>
 
         <div class="fields">
-
           <div class="full" id="projectNameField" hidden>
             <label for="projectName">프로젝트 이름</label>
             <input class="input" id="projectName">
@@ -483,8 +481,11 @@ footer {
               class="input"
               id="packageName"
               value="com.example.mywebapp"
+              autocomplete="off"
             >
-            <p class="help">업데이트할 때는 같은 패키지명을 사용하세요.</p>
+            <p class="help">
+              프로젝트를 처음 저장하면 패키지명은 고정돼요.
+            </p>
           </div>
 
           <div>
@@ -501,18 +502,16 @@ footer {
               min="1"
               value="1"
             >
-            <p class="help">저장 프로젝트는 업데이트마다 자동으로 1씩 증가해요.</p>
+            <p class="help">
+              저장 프로젝트는 업데이트마다 자동으로 1씩 증가해요.
+            </p>
           </div>
 
           <div class="full">
-
             <label>앱 아이콘</label>
 
             <div class="iconrow">
-
-              <div class="preview" id="iconPreview">
-                아이콘
-              </div>
+              <div class="preview" id="iconPreview">아이콘</div>
 
               <div>
                 <label class="file-btn" for="iconFile">
@@ -532,22 +531,18 @@ footer {
                   아이콘 선택 해제
                 </button>
               </div>
-
             </div>
           </div>
-
         </div>
       </section>
-
     </div>
 
     <aside class="card">
-
       <h2>시작하기 전에</h2>
 
       <div class="tip">✓ HTML 또는 ZIP 파일을 선택하세요.</div>
       <div class="tip">✓ 선택한 이미지를 APK 앱 아이콘으로 적용해요.</div>
-      <div class="tip">✓ 저장 프로젝트는 다시 열어 업데이트할 수 있어요.</div>
+      <div class="tip">✓ 저장된 프로젝트의 패키지명은 고정돼요.</div>
 
       <div class="summary">
         <strong id="summaryName">내 웹 앱</strong>
@@ -559,14 +554,11 @@ footer {
       </button>
 
       <div class="status" id="status" role="status" hidden></div>
-
     </aside>
-
   </div>
 </section>
 
 <footer>HTML to APK</footer>
-
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -584,7 +576,6 @@ const client = window.supabase.createClient(
 );
 
 const $ = id => document.getElementById(id);
-
 const KEY = "htmlToApkSavedProjectsV1";
 
 let mode = "quick";
@@ -609,7 +600,6 @@ function writeProjects(projects) {
 
 function status(message, error = false) {
   const element = $("status");
-
   element.hidden = false;
   element.className = "status" + (error ? " error" : "");
   element.textContent = message;
@@ -617,17 +607,14 @@ function status(message, error = false) {
 
 function renderProjects() {
   const list = $("savedList");
-
   list.replaceChildren();
 
   const projects = readProjects();
 
   if (!projects.length) {
     const empty = document.createElement("div");
-
     empty.className = "empty";
     empty.textContent = "저장된 프로젝트가 아직 없어요.";
-
     list.append(empty);
     return;
   }
@@ -651,14 +638,11 @@ function renderProjects() {
     const actions = document.createElement("div");
 
     const open = document.createElement("button");
-
     open.className = "small";
     open.textContent = "열기 / 업데이트";
-
     open.onclick = () => showBuilder("project", project);
 
     const remove = document.createElement("button");
-
     remove.className = "small";
     remove.textContent = "목록 삭제";
 
@@ -688,7 +672,6 @@ function clearIcon() {
   }
 
   iconUrl = null;
-
   $("iconPreview").textContent = "아이콘";
   $("clearIcon").hidden = true;
 }
@@ -707,14 +690,10 @@ function showBuilder(selectedMode, project = null) {
 
   $("home").hidden = true;
   $("builder").hidden = false;
-
-  $("projectNameField").hidden =
-    mode !== "project";
+  $("projectNameField").hidden = mode !== "project";
 
   $("modeLabel").textContent =
-    mode === "project"
-      ? "저장 프로젝트"
-      : "빠른 APK 제작";
+    mode === "project" ? "저장 프로젝트" : "빠른 APK 제작";
 
   $("modeHeading").textContent =
     project
@@ -732,9 +711,17 @@ function showBuilder(selectedMode, project = null) {
   $("packageName").value =
     project?.packageName || "com.example.mywebapp";
 
+  // 저장된 프로젝트는 최초 패키지명으로 고정
+  $("packageName").readOnly = Boolean(project?.packageName);
+
+  $("packageName").title = project?.packageName
+    ? "저장된 프로젝트의 패키지명은 변경할 수 없어요."
+    : "";
+
   $("versionName").value =
     project?.versionName || "1.0.0";
 
+  // 업데이트 시 버전 코드 자동 증가
   $("versionCode").value =
     project ? Number(project.versionCode || 1) + 1 : 1;
 
@@ -757,7 +744,6 @@ function showBuilder(selectedMode, project = null) {
   );
 
   updateSummary();
-
   window.scrollTo(0, 0);
 }
 
@@ -778,7 +764,6 @@ $("backHome").onclick = () => {
   $("home").hidden = false;
 
   renderProjects();
-
   window.scrollTo(0, 0);
 };
 
@@ -809,7 +794,6 @@ $("drop").ondrop = event => {
   if (!file) return;
 
   const transfer = new DataTransfer();
-
   transfer.items.add(file);
 
   $("projectFile").files = transfer.files;
@@ -842,7 +826,6 @@ $("iconFile").onchange = () => {
   iconUrl = URL.createObjectURL(file);
 
   const image = document.createElement("img");
-
   image.src = iconUrl;
   image.alt = "앱 아이콘";
 
@@ -851,7 +834,6 @@ $("iconFile").onchange = () => {
 };
 
 $("clearIcon").onclick = clearIcon;
-
 $("appName").oninput = updateSummary;
 $("packageName").oninput = updateSummary;
 
@@ -872,9 +854,7 @@ function saveProject(record) {
   }
 
   writeProjects(projects);
-
   activeId = record.id;
-
   renderProjects();
 }
 
@@ -913,7 +893,15 @@ $("buildButton").onclick = async () => {
   const icon = $("iconFile").files[0];
 
   const appName = $("appName").value.trim();
-  const packageName = $("packageName").value.trim();
+
+  // 저장된 프로젝트라면 최초 패키지명 사용
+  const savedProject = mode === "project" && activeId
+    ? readProjects().find(project => project.id === activeId)
+    : null;
+
+  const packageName =
+    savedProject?.packageName || $("packageName").value.trim();
+
   const versionName = $("versionName").value.trim();
   const versionCode = Number($("versionCode").value);
   const projectName = $("projectName").value.trim();
@@ -928,7 +916,6 @@ $("buildButton").onclick = async () => {
       "50MB 이하의 HTML 또는 ZIP 파일을 선택하세요.",
       true
     );
-
     return;
   }
 
@@ -1060,6 +1047,13 @@ $("buildButton").onclick = async () => {
         if (mode === "project") {
           saveProject(record);
 
+          // 첫 저장 후 패키지명 고정
+          $("packageName").value = packageName;
+          $("packageName").readOnly = true;
+          $("packageName").title =
+            "저장된 프로젝트의 패키지명은 변경할 수 없어요.";
+
+          // 다음 업데이트 버전 코드
           $("versionCode").value = versionCode + 1;
           $("versionCode").readOnly = true;
         }
@@ -1067,7 +1061,6 @@ $("buildButton").onclick = async () => {
         status("APK가 완성됐어요.");
 
         const filename = makeApkFilename(appName);
-
         const downloadUrl = new URL(state.download_url);
 
         downloadUrl.searchParams.set(
@@ -1076,7 +1069,6 @@ $("buildButton").onclick = async () => {
         );
 
         const link = document.createElement("a");
-
         link.className = "download";
         link.href = downloadUrl.toString();
         link.download = filename;
