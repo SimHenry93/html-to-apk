@@ -27,6 +27,11 @@ on:
         description: Uploaded HTML or ZIP path
         required: true
         type: string
+      icon_path:
+        description: Uploaded icon path
+        required: false
+        default: ""
+        type: string
 
 jobs:
   build:
@@ -50,7 +55,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Put uploaded website into the app
+      - name: Download website
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
@@ -59,81 +64,146 @@ jobs:
           python3 - <<'PY'
           import os
           import shutil
-          import urllib.error
+          import io
           import urllib.parse
           import urllib.request
           import zipfile
           from pathlib import Path, PurePosixPath
 
           base = os.environ["SUPABASE_URL"].rstrip("/")
-          project_ref = base.removeprefix("https://").split(".")[0]
-          print(f"Supabase project ref: {project_ref}")
-
           key = os.environ["SUPABASE_SECRET_KEY"]
-          html_path = os.environ["HTML_PATH"]
-          encoded_path = urllib.parse.quote(html_path, safe="/")
-          url = f"{base}/storage/v1/object/html-files/{encoded_path}"
+          path = os.environ["HTML_PATH"]
+          encoded = urllib.parse.quote(path, safe="/")
 
           request = urllib.request.Request(
-              url,
+              f"{base}/storage/v1/object/html-files/{encoded}",
               headers={
                   "apikey": key,
                   "Authorization": f"Bearer {key}",
               },
           )
 
-          try:
-              data = urllib.request.urlopen(request).read()
-          except urllib.error.HTTPError as error:
-              print(f"Supabase file download failed: HTTP {error.code}")
-              print(error.read().decode("utf-8", errors="replace"))
-              raise
+          with urllib.request.urlopen(request) as response:
+              data = response.read()
 
           assets = Path("app/src/main/assets")
           shutil.rmtree(assets, ignore_errors=True)
-          assets.mkdir(parents=True)
+          assets.mkdir(parents=True, exist_ok=True)
 
-          if html_path.lower().endswith(".zip"):
-              archive = Path("/tmp/site.zip")
-              archive.write_bytes(data)
-
-              with zipfile.ZipFile(archive) as zip_file:
+          if path.lower().endswith(".zip"):
+              with zipfile.ZipFile(io.BytesIO(data)) as archive:
                   files = [
-                      name for name in zip_file.namelist()
-                      if not name.endswith("/")
-                      and ".." not in PurePosixPath(name).parts
+                      n for n in archive.namelist()
+                      if not n.endswith("/")
+                      and not PurePosixPath(n).is_absolute()
+                      and ".." not in PurePosixPath(n).parts
                   ]
 
                   indexes = [
-                      name for name in files
-                      if PurePosixPath(name).name.lower() == "index.html"
+                      n for n in files
+                      if PurePosixPath(n).name.lower() == "index.html"
                   ]
 
                   if not indexes:
-                      raise Exception("ZIP 안에 index.html 파일이 없어요.")
+                      raise ValueError("ZIP에 index.html이 없어요.")
 
-                  index = next(
-                      (
-                          name for name in indexes
-                          if str(PurePosixPath(name).parent) == "."
-                      ),
-                      indexes[0],
-                  )
-                  folder = PurePosixPath(index).parent
+                  index = min(indexes, key=lambda n: len(PurePosixPath(n).parts))
+                  root = PurePosixPath(index).parent
 
                   for name in files:
                       item = PurePosixPath(name)
-
-                      if folder != PurePosixPath("."):
-                          if not item.is_relative_to(folder):
+                      if root != PurePosixPath("."):
+                          if not item.is_relative_to(root):
                               continue
-                          item = item.relative_to(folder)
+                          item = item.relative_to(root)
 
                       target = assets.joinpath(*item.parts)
                       target.parent.mkdir(parents=True, exist_ok=True)
-                      target.write_bytes(zip_file.read(name))
+
+                      if item == PurePosixPath("index.html"):
+                          target.write_bytes(archive.read(name))
+                      else:
+                          target.write_bytes(archive.read(name))
           else:
               (assets / "index.html").write_bytes(data)
+          PY
+
+      - name: Apply selected app icon
+        if: inputs.icon_path != ''
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          ICON_PATH: ${{ inputs.icon_path }}
+        run: |
+          python3 -m venv /tmp/icon-venv
+          /tmp/icon-venv/bin/pip install Pillow
+
+          /tmp/icon-venv/bin/python - <<'PY'
+          import io
+          import os
+          import re
+          import urllib.parse
+          import urllib.request
+          from pathlib import Path
+          from PIL import Image, ImageOps
+
+          base = os.environ["SUPABASE_URL"].rstrip("/")
+          key = os.environ["SUPABASE_SECRET_KEY"]
+          path = urllib.parse.quote(os.environ["ICON_PATH"], safe="/")
+
+          request = urllib.request.Request(
+              f"{base}/storage/v1/object/html-files/{path}",
+              headers={
+                  "apikey": key,
+                  "Authorization": f"Bearer {key}",
+              },
+          )
+
+          with urllib.request.urlopen(request) as response:
+              data = response.read(5 * 1024 * 1024 + 1)
+
+          if len(data) > 5 * 1024 * 1024:
+              raise ValueError("아이콘은 최대 5MB예요.")
+
+          with Image.open(io.BytesIO(data)) as source:
+              if source.format not in ("PNG", "JPEG", "WEBP"):
+                  raise ValueError("지원하지 않는 이미지예요.")
+              if source.width * source.height > 25000000:
+                  raise ValueError("이미지 해상도가 너무 커요.")
+              image = ImageOps.exif_transpose(source).convert("RGBA")
+
+          densities = [
+              (48, "mdpi"),
+              (72, "hdpi"),
+              (96, "xhdpi"),
+              (144, "xxhdpi"),
+              (192, "xxxhdpi"),
+          ]
+
+          for size, density in densities:
+              folder = Path("app/src/main/res") / ("mipmap-" + density)
+              folder.mkdir(parents=True, exist_ok=True)
+
+              fitted = ImageOps.contain(
+                  image, (size, size), Image.Resampling.LANCZOS
+              )
+              canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+              canvas.alpha_composite(
+                  fitted,
+                  ((size - fitted.width) // 2, (size - fitted.height) // 2),
+              )
+              canvas.save(folder / "selected_app_icon.png")
+
+          manifest = Path("app/src/main/AndroidManifest.xml")
+          xml = manifest.read_text()
+          xml = re.sub(r'\s+android:(?:icon|roundIcon)="[^"]*"', "", xml)
+          xml = xml.replace(
+              "<application",
+              '<application android:icon="@mipmap/selected_app_icon" '
+              'android:roundIcon="@mipmap/selected_app_icon"',
+              1,
+          )
+          manifest.write_text(xml)
           PY
 
       - name: Build APK
@@ -142,7 +212,12 @@ jobs:
           PACKAGE_NAME: ${{ inputs.package_name }}
           VERSION_NAME: ${{ inputs.version_name }}
           VERSION_CODE: ${{ inputs.version_code }}
-        run: gradle assembleDebug -PappName="$APP_NAME" -PpackageName="$PACKAGE_NAME" -PversionName="$VERSION_NAME" -PversionCode="$VERSION_CODE"
+        run: |
+          gradle assembleDebug \
+            -PappName="$APP_NAME" \
+            -PpackageName="$PACKAGE_NAME" \
+            -PversionName="$VERSION_NAME" \
+            -PversionCode="$VERSION_CODE"
 
       - name: Save APK in Supabase
         env:
@@ -166,9 +241,9 @@ jobs:
             -H "Authorization: Bearer $SUPABASE_SECRET_KEY" \
             -H "Content-Type: application/json" \
             -H "Prefer: return=minimal" \
-            -d "{\"status\":\"completed\",\"apk_path\":\"$JOB_ID/app-debug.apk\"}"
+            -d '{"status":"completed","apk_path":"'"$JOB_ID"'/app-debug.apk"}'
 
-      - name: Save a backup APK
+      - name: Save backup APK
         uses: actions/upload-artifact@v4
         with:
           name: html-to-apk
