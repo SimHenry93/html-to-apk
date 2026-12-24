@@ -8,548 +8,541 @@
 
 <style>
 :root {
-  color-scheme: dark;
-  --bg: #101320;
-  --surface: #191e30;
-  --surface-2: #20273b;
-  --border: #303a53;
-  --text: #f1f4ff;
-  --muted: #a3aec8;
-  --blue: #6395ff;
-  --violet: #a58aff;
-  --mint: #78e6be;
-  --danger: #ff9da8;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme:dark;
+  --bg:#101320;
+  --surface:#191e30;
+  --surface2:#20273b;
+  --border:#303a53;
+  --text:#f1f4ff;
+  --muted:#a3aec8;
+  --blue:#6395ff;
+  --violet:#a58aff;
+  --mint:#78e6be;
+  --danger:#ff9da8;
 }
 
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
+* {
+  box-sizing:border-box;
+}
+
+[hidden] {
+  display:none !important;
+}
 
 body {
-  margin: 0;
-  min-height: 100vh;
-  color: var(--text);
+  margin:0;
+  min-height:100vh;
+  font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:var(--text);
   background:
-    radial-gradient(ellipse at 5% 0%, #27365c 0, transparent 38%),
-    radial-gradient(ellipse at 100% 20%, #292345 0, transparent 34%),
+    radial-gradient(ellipse at 5% 0%,#27365c,transparent 38%),
+    radial-gradient(ellipse at 100% 20%,#292345,transparent 34%),
     var(--bg);
-  font-size: 15px;
-  line-height: 1.55;
 }
 
-button, input { font: inherit; }
-button { cursor: pointer; }
+button,input {
+  font:inherit;
+}
 
-button:focus-visible,
-input:focus-visible,
-a:focus-visible,
-.file-btn:focus-within {
-  outline: 3px solid var(--violet);
-  outline-offset: 3px;
+button {
+  cursor:pointer;
 }
 
 button:disabled {
-  opacity: .55;
-  cursor: wait;
+  opacity:.55;
+  cursor:wait;
+}
+
+button:focus-visible,
+input:focus-visible,
+a:focus-visible {
+  outline:3px solid var(--violet);
+  outline-offset:3px;
 }
 
 .layout {
-  width: min(1120px, 100%);
-  margin: auto;
-  padding: 24px 24px 48px;
+  width:min(1120px,100%);
+  margin:auto;
+  padding:24px 24px 48px;
 }
 
 .top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 0 0 22px;
-  margin-bottom: 26px;
-  border-bottom: 1px solid #ffffff12;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding-bottom:22px;
+  margin-bottom:26px;
+  border-bottom:1px solid var(--border);
 }
 
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-weight: 800;
-  font-size: 19px;
-  letter-spacing: -.6px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-size:20px;
+  font-weight:800;
 }
 
 .logo {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border: 1px solid #ffffff30;
-  border-radius: 15px;
-  background: linear-gradient(140deg, #8d7bff, #427bff 65%, #50b9df);
-  box-shadow:
-    0 5px 22px #557cff40,
-    inset 0 1px 0 #ffffff55;
+  width:44px;
+  height:44px;
+  display:grid;
+  place-items:center;
+  border-radius:15px;
+  background:linear-gradient(140deg,#8d7bff,#427bff,#50b9df);
+  box-shadow:0 5px 22px #557cff40;
 }
 
 .logo svg {
-  width: 25px;
-  height: 25px;
-}
-
-.top-note, .eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  font-weight: 750;
-  letter-spacing: .8px;
+  width:26px;
+  height:26px;
 }
 
 .top-note {
-  color: var(--muted);
-  border: 1px solid var(--border);
-  border-radius: 99px;
-  padding: 6px 12px;
-  letter-spacing: 0;
-}
-
-.top-note::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--mint);
-  box-shadow: 0 0 12px #78e6be88;
+  color:var(--muted);
+  font-size:12px;
+  border:1px solid var(--border);
+  border-radius:30px;
+  padding:6px 12px;
 }
 
 .hero {
-  position: relative;
-  overflow: hidden;
-  margin-bottom: 22px;
-  padding: 32px;
-  border: 1px solid #7489db45;
-  border-radius: 26px;
-  background: linear-gradient(120deg, #232d4b, #222343 65%, #292245);
-  box-shadow:
-    0 15px 45px #07091630,
-    inset 0 1px 0 #ffffff12;
-}
-
-.hero::after {
-  content: "";
-  position: absolute;
-  width: 260px;
-  height: 260px;
-  right: -100px;
-  top: -170px;
-  border-radius: 50%;
-  background: #7b68ff55;
-  filter: blur(35px);
-  pointer-events: none;
-}
-
-.hero-content {
-  position: relative;
-  z-index: 1;
-  max-width: 680px;
+  position:relative;
+  overflow:hidden;
+  padding:30px;
+  margin-bottom:20px;
+  border-radius:24px;
+  border:1px solid #7489db45;
+  background:linear-gradient(120deg,#232d4b,#222343,#292245);
+  box-shadow:0 14px 35px #07091630;
 }
 
 .eyebrow {
-  color: var(--mint);
-  text-transform: uppercase;
-}
-
-.eyebrow::before {
-  content: "";
-  width: 19px;
-  height: 3px;
-  border-radius: 5px;
-  background: currentColor;
+  color:var(--mint);
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:1.3px;
+  text-transform:uppercase;
 }
 
 h1 {
-  margin: 12px 0 10px;
-  font-size: clamp(30px, 5.5vw, 48px);
-  line-height: 1.18;
-  letter-spacing: -1.8px;
+  margin:12px 0 10px;
+  font-size:clamp(30px,5.5vw,48px);
+  line-height:1.18;
+  letter-spacing:-1.8px;
 }
 
 h2 {
-  margin: 0 0 5px;
-  font-size: 19px;
-  letter-spacing: -.5px;
+  margin:0 0 6px;
+  font-size:19px;
 }
 
-p { margin: 0; }
+p {
+  margin:0;
+}
 
-.muted, .sub, .help { color: var(--muted); }
+.muted,.sub,.help {
+  color:var(--muted);
+}
 
 .hero-art {
-  position: absolute;
-  right: 42px;
-  top: 50%;
-  transform: translateY(-50%) rotate(5deg);
-  width: 164px;
-  height: 154px;
-  border-radius: 22px;
-  border: 1px solid #a8baff65;
-  background: linear-gradient(150deg, #5773baaa, #292d60);
-  box-shadow:
-    0 18px 35px #080d2e65,
-    inset 0 1px 0 #ffffff30;
-  padding: 15px;
-  opacity: .9;
+  position:absolute;
+  right:40px;
+  top:50%;
+  transform:translateY(-50%) rotate(5deg);
+  width:150px;
+  padding:18px;
+  border:1px solid #a8baff65;
+  border-radius:20px;
+  background:linear-gradient(150deg,#5773ba,#292d60);
+  text-align:center;
+  font:700 30px monospace;
 }
-
-.art-dots {
-  display: flex;
-  gap: 5px;
-  margin-bottom: 18px;
-}
-
-.art-dots i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #a9bfff;
-}
-
-.art-dots i:nth-child(2) { background: var(--violet); }
-.art-dots i:nth-child(3) { background: var(--mint); }
-
-.art-code {
-  color: #d4deff;
-  font: 700 29px/1.2 monospace;
-  text-align: center;
-}
-
-.art-lines {
-  margin-top: 14px;
-  display: grid;
-  gap: 5px;
-}
-
-.art-lines i {
-  height: 4px;
-  background: #aabaff75;
-  border-radius: 5px;
-}
-
-.art-lines i:nth-child(2) {
-  width: 72%;
-  background: #78e6be80;
-}
-
-.art-lines i:nth-child(3) { width: 50%; }
 
 .home-hero .hero-content {
-  max-width: calc(100% - 215px);
+  max-width:calc(100% - 195px);
 }
 
-.start, .build, .choice, .small, .back,
-.browse, .file-btn, .download {
-  border: 0;
-  border-radius: 13px;
-  font-weight: 750;
-  color: var(--text);
-  transition: filter .15s, transform .15s, background .15s;
+.start,.build,.choice,.small,.back,
+.browse,.file-btn,.download {
+  border:0;
+  border-radius:13px;
+  font-weight:750;
+  color:var(--text);
 }
 
-.start, .build {
-  background: linear-gradient(110deg, #477eff, #7869ee);
-  box-shadow:
-    0 8px 20px #4069df35,
-    inset 0 1px 0 #ffffff35;
+.start,.build {
+  background:linear-gradient(110deg,#477eff,#7869ee);
+  box-shadow:0 8px 20px #4069df35;
 }
 
 .start {
-  width: 100%;
-  padding: 17px 20px;
-  text-align: left;
-  font-size: 17px;
-}
-
-.start:hover, .build:hover, .choice:hover, .download:hover {
-  filter: brightness(1.1);
-}
-
-.choices, .fields, .grid {
-  display: grid;
-  gap: 14px;
-}
-
-.choices {
-  grid-template-columns: 1fr 1fr;
-  margin: 14px 0 22px;
-}
-
-.choice {
-  padding: 18px;
-  text-align: left;
-  min-height: 108px;
-  border: 1px solid #ffffff20;
-  border-radius: 17px;
-}
-
-.quick {
-  background: linear-gradient(135deg, #254c98, #303f7b);
-}
-
-.project {
-  background: linear-gradient(135deg, #225e50, #275344);
-}
-
-.choice strong {
-  display: block;
-  font-size: 18px;
-  margin-bottom: 5px;
-}
-
-.choice span {
-  color: #e0e8fa;
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.saved { margin-top: 28px; }
-
-.saved-list {
-  display: grid;
-  gap: 10px;
-  margin-top: 12px;
-}
-
-.empty, .saved-item, .card {
-  border: 1px solid var(--border);
-  background: linear-gradient(145deg, #1c2235, #181d2d);
-  border-radius: 19px;
-  box-shadow: 0 8px 24px #080b1725;
-}
-
-.empty {
-  padding: 20px;
-  color: var(--muted);
-  border-style: dashed;
-}
-
-.saved-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding: 16px;
-}
-
-.saved-item small {
-  display: block;
-  color: var(--muted);
-}
-
-.small, .back, .browse, .file-btn {
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  padding: 8px 12px;
-  font-size: 13px;
-}
-
-.small { margin: 3px; }
-
-.back {
-  background: transparent;
-  color: #b8c9ff;
-  margin-bottom: 16px;
-}
-
-.grid {
-  grid-template-columns: minmax(0, 1.5fr) minmax(260px, .8fr);
-  align-items: start;
-  gap: 18px;
-}
-
-.card {
-  padding: 22px;
-  margin-bottom: 18px;
-}
-
-.sub { font-size: 13px; }
-
-.drop {
-  display: grid;
-  place-items: center;
-  text-align: center;
-  padding: 20px;
-  margin-top: 16px;
-  min-height: 155px;
-  border: 1px dashed #58698c;
-  border-radius: 16px;
-  background: #121827;
-}
-
-.upload {
-  display: grid;
-  place-items: center;
-  margin: 0 auto 9px;
-  width: 42px;
-  height: 42px;
-  border-radius: 13px;
-  background: #263557;
-  color: #a6c1ff;
-  font-size: 24px;
-}
-
-.browse, .file-btn {
-  display: inline-block;
-  margin-top: 8px;
-  color: #c0ceff;
-}
-
-.fileline {
-  margin-top: 12px;
-  background: var(--surface-2);
-  padding: 10px;
-  border-radius: 10px;
-  overflow-wrap: anywhere;
-}
-
-.fields {
-  grid-template-columns: 1fr 1fr;
-  margin-top: 18px;
-  gap: 16px;
-}
-
-.full { grid-column: 1 / -1; }
-
-label {
-  display: block;
-  color: #d1daf0;
-  font-size: 13px;
-  font-weight: 700;
-  margin-bottom: 6px;
-}
-
-.input {
-  width: 100%;
-  padding: 12px 13px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: #121827;
-  color: var(--text);
-}
-
-.input[readonly] {
-  color: var(--muted);
-  background: #232b3e;
-}
-
-.help {
-  margin-top: 6px;
-  font-size: 12px;
-}
-
-.iconrow {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
-}
-
-.preview {
-  width: 66px;
-  height: 66px;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  background: var(--surface-2);
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.preview img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.tip {
-  padding: 12px 0;
-  border-bottom: 1px solid var(--border);
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.summary {
-  margin: 18px 0;
-  padding: 14px;
-  border: 1px solid var(--border);
-  border-radius: 13px;
-  background: #141a29;
-  overflow-wrap: anywhere;
-}
-
-.summary span {
-  display: block;
-  font-size: 12px;
-  color: var(--muted);
+  width:100%;
+  padding:17px 20px;
+  text-align:left;
+  font-size:17px;
 }
 
 .build {
-  width: 100%;
-  padding: 14px;
+  width:100%;
+  padding:14px;
 }
 
 .build.project-mode {
-  background: linear-gradient(110deg, #247b60, #378361);
+  background:linear-gradient(110deg,#247b60,#378361);
+}
+
+.back,.browse,.file-btn,.small {
+  background:var(--surface2);
+  border:1px solid var(--border);
+  padding:9px 13px;
+  font-size:13px;
+}
+
+.back {
+  margin-bottom:16px;
+  color:#b8c9ff;
+}
+
+.saved {
+  margin-top:28px;
+}
+
+.saved-list,.choices,.fields,.grid {
+  display:grid;
+  gap:14px;
+}
+
+.saved-list {
+  margin-top:12px;
+}
+
+.empty,.saved-item,.card {
+  border:1px solid var(--border);
+  background:linear-gradient(145deg,#1c2235,#181d2d);
+  border-radius:19px;
+}
+
+.empty,.saved-item {
+  padding:16px;
+}
+
+.empty {
+  color:var(--muted);
+  border-style:dashed;
+}
+
+.saved-item {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+}
+
+.saved-item small {
+  display:block;
+  color:var(--muted);
+}
+
+.small {
+  margin:3px;
+}
+
+.choices {
+  grid-template-columns:1fr 1fr;
+  margin:14px 0 6px;
+}
+
+.choice {
+  padding:18px;
+  min-height:108px;
+  text-align:left;
+  border:1px solid #ffffff20;
+}
+
+.quick {
+  background:linear-gradient(135deg,#254c98,#303f7b);
+}
+
+.project {
+  background:linear-gradient(135deg,#225e50,#275344);
+}
+
+.choice strong {
+  display:block;
+  font-size:18px;
+  margin-bottom:6px;
+}
+
+.choice span {
+  font-size:13px;
+  font-weight:500;
+  color:#e0e8fa;
+}
+
+/* 새 프로젝트 전용 창 */
+
+.project-window {
+  padding:18px;
+  border:1px solid var(--border);
+  border-radius:24px;
+  background:linear-gradient(145deg,#1c2235,#151a2a);
+  box-shadow:0 16px 38px #080b1738;
+  transform-origin:50% 0%;
+}
+
+.project-window.opening {
+  animation:projectOpen 620ms cubic-bezier(.18,.85,.25,1) both;
+}
+
+.project-window.opening .choices {
+  animation:choicesAppear 420ms ease-out 140ms both;
+}
+
+@keyframes projectOpen {
+  from {
+    transform:translate3d(0,14px,0) scale(.88,.76);
+    opacity:0;
+  }
+  to {
+    transform:translate3d(0,0,0) scale(1,1);
+    opacity:1;
+  }
+}
+
+@keyframes choicesAppear {
+  from {
+    transform:translate3d(0,10px,0);
+    opacity:0;
+  }
+  to {
+    transform:translate3d(0,0,0);
+    opacity:1;
+  }
+}
+
+.grid {
+  grid-template-columns:minmax(0,1.5fr) minmax(260px,.8fr);
+  align-items:start;
+  gap:18px;
+}
+
+.card {
+  padding:22px;
+  margin-bottom:18px;
+}
+
+.sub {
+  font-size:13px;
+}
+
+.drop {
+  display:grid;
+  place-items:center;
+  text-align:center;
+  padding:20px;
+  margin-top:16px;
+  min-height:155px;
+  border:1px dashed #58698c;
+  border-radius:16px;
+  background:#121827;
+}
+
+.upload {
+  display:grid;
+  place-items:center;
+  width:42px;
+  height:42px;
+  margin:0 auto 9px;
+  border-radius:13px;
+  background:#263557;
+  color:#a6c1ff;
+  font-size:24px;
+}
+
+.browse,.file-btn {
+  display:inline-block;
+  margin-top:8px;
+  color:#c0ceff;
+}
+
+.fileline {
+  margin-top:12px;
+  padding:10px;
+  background:var(--surface2);
+  border-radius:10px;
+  overflow-wrap:anywhere;
+}
+
+.fields {
+  grid-template-columns:1fr 1fr;
+  margin-top:18px;
+  gap:16px;
+}
+
+.full {
+  grid-column:1/-1;
+}
+
+label {
+  display:block;
+  color:#d1daf0;
+  font-size:13px;
+  font-weight:700;
+  margin-bottom:6px;
+}
+
+.input {
+  width:100%;
+  padding:12px 13px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:#121827;
+  color:var(--text);
+}
+
+.input[readonly] {
+  color:var(--muted);
+  background:#232b3e;
+}
+
+.help {
+  margin-top:6px;
+  font-size:12px;
+}
+
+.iconrow {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  flex-wrap:wrap;
+}
+
+.preview {
+  width:66px;
+  height:66px;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  border:1px solid var(--border);
+  border-radius:18px;
+  background:var(--surface2);
+  color:var(--muted);
+  font-size:12px;
+}
+
+.preview img {
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+
+.summary {
+  margin:18px 0;
+  padding:14px;
+  border:1px solid var(--border);
+  border-radius:13px;
+  background:#141a29;
+  overflow-wrap:anywhere;
+}
+
+.summary span {
+  display:block;
+  font-size:12px;
+  color:var(--muted);
 }
 
 .status {
-  margin-top: 12px;
-  padding: 13px;
-  background: var(--surface-2);
-  border-radius: 12px;
-  font-size: 13px;
-  overflow-wrap: anywhere;
+  margin-top:12px;
+  padding:13px;
+  background:var(--surface2);
+  border-radius:12px;
+  font-size:13px;
+  overflow-wrap:anywhere;
 }
 
-.error { color: var(--danger); }
+.error {
+  color:var(--danger);
+}
 
 .download {
-  display: inline-block;
-  padding: 10px 14px;
-  margin-top: 10px;
-  background: #416ed2;
-  text-decoration: none;
+  display:inline-block;
+  padding:10px 14px;
+  margin-top:10px;
+  background:#416ed2;
+  text-decoration:none;
+}
+
+.tip {
+  padding:12px 0;
+  border-bottom:1px solid var(--border);
+  color:var(--muted);
+  font-size:13px;
 }
 
 footer {
-  margin-top: 28px;
-  text-align: center;
-  color: var(--muted);
-  font-size: 12px;
+  margin-top:28px;
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
 }
 
 @media(max-width:850px) {
-  .hero-art { display: none; }
-  .home-hero .hero-content { max-width: none; }
-  .grid { grid-template-columns: 1fr; }
+  .hero-art {
+    display:none;
+  }
+
+  .home-hero .hero-content {
+    max-width:none;
+  }
+
+  .grid {
+    grid-template-columns:1fr;
+  }
 }
 
 @media(max-width:520px) {
-  .layout { padding: 16px 14px 32px; }
-  .top { margin-bottom: 18px; padding-bottom: 15px; }
-  .top-note { display: none; }
-  .hero { padding: 23px 19px; border-radius: 20px; }
-  .choices, .fields { grid-template-columns: 1fr; }
-  .full { grid-column: auto; }
-  .card { padding: 17px; }
+  .layout {
+    padding:16px 14px 32px;
+  }
+
+  .top {
+    margin-bottom:18px;
+    padding-bottom:15px;
+  }
+
+  .top-note {
+    display:none;
+  }
+
+  .hero {
+    padding:23px 19px;
+    border-radius:20px;
+  }
+
+  .choices,.fields {
+    grid-template-columns:1fr;
+  }
+
+  .full {
+    grid-column:auto;
+  }
+
+  .card {
+    padding:17px;
+  }
+
+  .project-window {
+    padding:12px;
+    border-radius:20px;
+  }
 }
 
 @media(prefers-reduced-motion:reduce) {
-  *, *::before, *::after {
-    transition: none !important;
-    animation: none !important;
+  *,*::before,*::after {
+    animation:none !important;
+    transition:none !important;
   }
 }
 </style>
@@ -560,10 +553,13 @@ footer {
 
 <header class="top">
   <div class="brand">
-    <div class="logo" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none"
-        stroke="white" stroke-width="1.8"
-        stroke-linecap="round" stroke-linejoin="round">
+    <div class="logo">
+      <svg viewBox="0 0 24 24"
+        fill="none"
+        stroke="white"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round">
         <path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-14-2 18"/>
       </svg>
     </div>
@@ -572,8 +568,9 @@ footer {
   <span class="top-note">Android Builder</span>
 </header>
 
-<section id="home">
+<!-- 홈 화면 -->
 
+<section id="home">
   <div class="hero home-hero">
     <div class="hero-content">
       <div class="eyebrow">Android App Builder</div>
@@ -584,9 +581,7 @@ footer {
     </div>
 
     <div class="hero-art" aria-hidden="true">
-      <div class="art-dots"><i></i><i></i><i></i></div>
-      <div class="art-code">&lt;/&gt;</div>
-      <div class="art-lines"><i></i><i></i><i></i></div>
+      &lt;/&gt;
     </div>
   </div>
 
@@ -594,43 +589,61 @@ footer {
     ＋ 새 프로젝트 시작
   </button>
 
-  <div class="choices" id="choices" hidden>
-    <button class="choice quick" id="quickStart" type="button">
-      <strong>빠른 APK 제작</strong>
-      <span>프로젝트를 목록에 저장하지 않고 바로 제작해요.</span>
-    </button>
-
-    <button class="choice project" id="projectStart" type="button">
-      <strong>프로젝트 시작</strong>
-      <span>앱 정보를 저장하고 나중에 업데이트해요.</span>
-    </button>
-  </div>
-
   <section class="saved">
     <h2>내 프로젝트</h2>
     <div class="saved-list" id="savedList"></div>
   </section>
-
 </section>
+
+<!-- 새 프로젝트 화면 -->
+
+<section id="choosePage" hidden>
+
+  <button class="back" id="chooseBack" type="button">
+    ← 처음으로
+  </button>
+
+  <div class="project-window">
+
+    <div class="hero">
+      <div class="eyebrow">New Project</div>
+      <h1>새 프로젝트 시작</h1>
+      <p class="muted">원하는 제작 방식을 선택하세요.</p>
+    </div>
+
+    <div class="choices" id="choices">
+
+      <button class="choice quick" id="quickStart" type="button">
+        <strong>🔵 빠른 APK 제작</strong>
+        <span>프로젝트 목록에 저장하지 않고 APK를 만들어요.</span>
+      </button>
+
+      <button class="choice project" id="projectStart" type="button">
+        <strong>🟢 프로젝트 시작</strong>
+        <span>앱 정보를 저장하고 나중에 업데이트해요.</span>
+      </button>
+
+    </div>
+  </div>
+</section>
+
+<!-- APK 제작 화면 -->
 
 <section id="builder" hidden>
 
   <button class="back" id="backHome" type="button">
-    ← 처음으로
+    ← 이전 화면
   </button>
 
   <div class="hero">
-    <div class="hero-content">
-      <div class="eyebrow" id="modeLabel"></div>
-      <h1 id="modeHeading"></h1>
-      <p class="muted">
-        파일과 앱 정보를 설정한 뒤 APK를 제작하세요.
-      </p>
-    </div>
+    <div class="eyebrow" id="modeLabel"></div>
+    <h1 id="modeHeading"></h1>
+    <p class="muted">
+      파일과 앱 정보를 설정한 뒤 APK를 제작하세요.
+    </p>
   </div>
 
   <div class="grid">
-
     <div>
 
       <section class="card">
@@ -639,7 +652,7 @@ footer {
 
         <div class="drop" id="drop">
           <div>
-            <div class="upload" aria-hidden="true">↑</div>
+            <div class="upload">↑</div>
             <strong>파일을 여기에 끌어다 놓으세요</strong>
             <br>
             <button class="browse" id="browse" type="button">
@@ -663,7 +676,6 @@ footer {
       </section>
 
       <section class="card">
-
         <h2>앱 정보</h2>
         <p class="sub">APK에 사용할 이름과 설정을 입력하세요.</p>
 
@@ -682,9 +694,7 @@ footer {
               value="내 웹 앱"
               maxlength="40"
             >
-            <p class="help">
-              입력한 이름으로 APK를 다운로드해요.
-            </p>
+            <p class="help">입력한 이름으로 APK를 다운로드해요.</p>
           </div>
 
           <div class="full">
@@ -697,9 +707,7 @@ footer {
               autocapitalize="none"
               spellcheck="false"
             >
-            <p class="help">
-              프로젝트를 처음 저장하면 패키지명은 고정돼요.
-            </p>
+            <p class="help">프로젝트를 저장하면 패키지명이 고정돼요.</p>
           </div>
 
           <div>
@@ -716,20 +724,14 @@ footer {
               min="1"
               value="1"
             >
-            <p class="help">
-              저장 프로젝트는 업데이트마다 1씩 증가해요.
-            </p>
+            <p class="help">저장 프로젝트는 업데이트마다 1씩 증가해요.</p>
           </div>
 
           <div class="full">
-
             <label>앱 아이콘</label>
 
             <div class="iconrow">
-
-              <div class="preview" id="iconPreview">
-                아이콘
-              </div>
+              <div class="preview" id="iconPreview">아이콘</div>
 
               <div>
                 <label class="file-btn" for="iconFile">
@@ -743,9 +745,7 @@ footer {
                   hidden
                 >
 
-                <p class="help">
-                  PNG, JPG, WEBP · 최대 5MB
-                </p>
+                <p class="help">PNG, JPG, WEBP · 최대 5MB</p>
 
                 <button
                   class="browse"
@@ -756,7 +756,6 @@ footer {
                   아이콘 선택 해제
                 </button>
               </div>
-
             </div>
           </div>
 
@@ -766,7 +765,6 @@ footer {
     </div>
 
     <aside class="card">
-
       <h2>빌드 미리보기</h2>
       <p class="sub">현재 앱 설정을 확인하세요.</p>
 
@@ -779,29 +777,14 @@ footer {
         APK 만들기
       </button>
 
-      <div
-        class="status"
-        id="status"
-        role="status"
-        hidden
-      ></div>
+      <div class="status" id="status" role="status" hidden></div>
 
-      <div class="tip">
-        ✓ HTML 또는 ZIP 파일을 선택하세요.
-      </div>
-
-      <div class="tip">
-        ✓ 선택한 이미지를 앱 아이콘으로 적용해요.
-      </div>
-
-      <div class="tip">
-        ✓ 저장된 프로젝트는 다시 열어 업데이트할 수 있어요.
-      </div>
-
+      <div class="tip">✓ HTML 또는 ZIP 파일을 선택하세요.</div>
+      <div class="tip">✓ 선택한 이미지를 앱 아이콘으로 적용해요.</div>
+      <div class="tip">✓ 저장된 프로젝트는 다시 열어 업데이트해요.</div>
     </aside>
 
   </div>
-
 </section>
 
 <footer>HTML to APK · Android App Builder</footer>
@@ -828,13 +811,14 @@ const KEY = "htmlToApkSavedProjectsV1";
 let mode = "quick";
 let activeId = null;
 let iconUrl = null;
+let returnToChoices = false;
+let building = false;
 
 function readProjects() {
   try {
     const projects = JSON.parse(
       localStorage.getItem(KEY) || "[]"
     );
-
     return Array.isArray(projects) ? projects : [];
   } catch {
     return [];
@@ -847,7 +831,6 @@ function writeProjects(projects) {
 
 function status(message, error = false) {
   const element = $("status");
-
   element.hidden = false;
   element.className = "status" + (error ? " error" : "");
   element.textContent = message;
@@ -855,17 +838,14 @@ function status(message, error = false) {
 
 function renderProjects() {
   const list = $("savedList");
-
   list.replaceChildren();
 
   const projects = readProjects();
 
   if (!projects.length) {
     const empty = document.createElement("div");
-
     empty.className = "empty";
     empty.textContent = "저장된 프로젝트가 아직 없어요.";
-
     list.append(empty);
     return;
   }
@@ -878,9 +858,7 @@ function renderProjects() {
     const title = document.createElement("strong");
     const detail = document.createElement("small");
 
-    title.textContent =
-      project.projectName || project.appName;
-
+    title.textContent = project.projectName || project.appName;
     detail.textContent =
       project.appName + " · 코드 " + project.versionCode;
 
@@ -889,24 +867,21 @@ function renderProjects() {
     const actions = document.createElement("div");
 
     const open = document.createElement("button");
-
     open.className = "small";
+    open.type = "button";
     open.textContent = "열기 / 업데이트";
     open.onclick = () => showBuilder("project", project);
 
     const remove = document.createElement("button");
-
     remove.className = "small";
+    remove.type = "button";
     remove.textContent = "목록 삭제";
 
     remove.onclick = () => {
       if (confirm("프로젝트 목록에서 삭제할까요?")) {
         writeProjects(
-          readProjects().filter(
-            item => item.id !== project.id
-          )
+          readProjects().filter(item => item.id !== project.id)
         );
-
         renderProjects();
       }
     };
@@ -937,18 +912,20 @@ function updateSummary() {
     $("packageName").value || "패키지명";
 }
 
-function showBuilder(selectedMode, project = null) {
+function displayBuilder(selectedMode, project = null) {
+  returnToChoices = !$("choosePage").hidden;
+  $("choosePage").hidden = true;
+
   mode = selectedMode;
   activeId = project?.id || null;
 
   $("home").hidden = true;
   $("builder").hidden = false;
+
   $("projectNameField").hidden = mode !== "project";
 
   $("modeLabel").textContent =
-    mode === "project"
-      ? "저장 프로젝트"
-      : "빠른 APK 제작";
+    mode === "project" ? "저장 프로젝트" : "빠른 APK 제작";
 
   $("modeHeading").textContent =
     project
@@ -957,26 +934,16 @@ function showBuilder(selectedMode, project = null) {
         ? "새 프로젝트 만들기"
         : "APK 빠르게 만들기";
 
-  $("projectName").value =
-    project?.projectName || "";
-
-  $("appName").value =
-    project?.appName || "내 웹 앱";
+  $("projectName").value = project?.projectName || "";
+  $("appName").value = project?.appName || "내 웹 앱";
 
   $("packageName").value =
     project?.packageName || "com.example.mywebapp";
 
-  // 저장된 프로젝트는 최초 패키지명으로 고정
   $("packageName").readOnly = Boolean(project?.packageName);
 
-  $("packageName").title = project?.packageName
-    ? "저장된 프로젝트의 패키지명은 변경할 수 없어요."
-    : "";
+  $("versionName").value = project?.versionName || "1.0.0";
 
-  $("versionName").value =
-    project?.versionName || "1.0.0";
-
-  // 업데이트 시 버전 코드 자동 증가
   $("versionCode").value =
     project ? Number(project.versionCode || 1) + 1 : 1;
 
@@ -999,36 +966,90 @@ function showBuilder(selectedMode, project = null) {
   );
 
   updateSummary();
+}
+
+function navigate(route) {
+  if (building) return;
+
+  if (location.hash === "#" + route) {
+    renderRoute();
+  } else {
+    location.hash = route;
+  }
+}
+
+function showBuilder(selectedMode, project = null) {
+  if (project?.id) {
+    navigate("edit/" + encodeURIComponent(project.id));
+  } else {
+    navigate(selectedMode === "project" ? "project" : "quick");
+  }
+}
+
+function renderRoute() {
+  const route = location.hash.slice(1) || "home";
+  const page = $("choosePage");
+  const panel = page.querySelector(".project-window");
+
+  panel.classList.remove("opening");
+
+  $("home").hidden = true;
+  page.hidden = true;
+  $("builder").hidden = true;
+
+  if (route === "new") {
+    page.hidden = false;
+
+    window.scrollTo(0, 0);
+
+    // 초기 상태를 반영한 다음 열림 효과 시작
+    void panel.offsetWidth;
+    panel.classList.add("opening");
+
+  } else if (route === "quick" || route === "project") {
+    page.hidden = false;
+    displayBuilder(route);
+
+  } else if (route.startsWith("edit/")) {
+    let id = "";
+
+    try {
+      id = decodeURIComponent(route.slice(5));
+    } catch {}
+
+    const project = readProjects().find(item => item.id === id);
+
+    if (project) {
+      displayBuilder("project", project);
+    } else {
+      $("home").hidden = false;
+      renderProjects();
+    }
+
+  } else {
+    $("home").hidden = false;
+    renderProjects();
+  }
+
   window.scrollTo(0, 0);
 }
 
-$("showChoices").onclick = () => {
-  $("choices").hidden = !$("choices").hidden;
-};
+$("showChoices").onclick = () => navigate("new");
+$("chooseBack").onclick = () => navigate("home");
 
-$("quickStart").onclick = () => {
-  showBuilder("quick");
-};
-
-$("projectStart").onclick = () => {
-  showBuilder("project");
-};
+$("quickStart").onclick = () => showBuilder("quick");
+$("projectStart").onclick = () => showBuilder("project");
 
 $("backHome").onclick = () => {
-  $("builder").hidden = true;
-  $("home").hidden = false;
-
-  renderProjects();
-  window.scrollTo(0, 0);
+  navigate(returnToChoices ? "new" : "home");
 };
 
-$("browse").onclick = () => {
-  $("projectFile").click();
-};
+window.addEventListener("hashchange", renderRoute);
+
+$("browse").onclick = () => $("projectFile").click();
 
 $("projectFile").onchange = () => {
   const file = $("projectFile").files[0];
-
   if (!file) return;
 
   $("fileline").textContent =
@@ -1045,7 +1066,6 @@ $("drop").ondrop = event => {
   event.preventDefault();
 
   const file = event.dataTransfer.files[0];
-
   if (!file) return;
 
   const transfer = new DataTransfer();
@@ -1057,7 +1077,6 @@ $("drop").ondrop = event => {
 
 $("iconFile").onchange = () => {
   const file = $("iconFile").files[0];
-
   if (!file) return;
 
   if (
@@ -1065,23 +1084,15 @@ $("iconFile").onchange = () => {
     file.size > 5242880
   ) {
     clearIcon();
-
-    status(
-      "아이콘은 5MB 이하의 PNG, JPG, WEBP로 골라 주세요.",
-      true
-    );
-
+    status("아이콘은 5MB 이하의 PNG, JPG, WEBP로 골라 주세요.", true);
     return;
   }
 
-  if (iconUrl) {
-    URL.revokeObjectURL(iconUrl);
-  }
+  if (iconUrl) URL.revokeObjectURL(iconUrl);
 
   iconUrl = URL.createObjectURL(file);
 
   const image = document.createElement("img");
-
   image.src = iconUrl;
   image.alt = "앱 아이콘";
 
@@ -1120,15 +1131,11 @@ async function readResponse(response) {
   try {
     data = await response.json();
   } catch {
-    throw new Error(
-      "서버 응답을 읽지 못했어요. HTTP " + response.status
-    );
+    throw new Error("서버 응답 오류. HTTP " + response.status);
   }
 
   if (!response.ok) {
-    throw new Error(
-      data.error || data.message || "요청 실패"
-    );
+    throw new Error(data.error || data.message || "요청 실패");
   }
 
   return data;
@@ -1136,24 +1143,26 @@ async function readResponse(response) {
 
 function makeApkFilename(appName) {
   const safeName = appName
-    .replace(/[\\/:*?"<>|\x00-\x1f]/g, "_")
+    .replace(/[\\\\/:*?"<>|\\x00-\\x1f]/g, "_")
     .trim()
-    .replace(/\.apk$/i, "")
+    .replace(/\\.apk$/i, "")
     .slice(0, 80);
 
   return (safeName || "앱") + ".apk";
 }
 
 $("buildButton").onclick = async () => {
+  if (building) return;
+
   const file = $("projectFile").files[0];
   const icon = $("iconFile").files[0];
 
   const appName = $("appName").value.trim();
 
-  // 저장된 프로젝트라면 최초 패키지명 사용
-  const savedProject = mode === "project" && activeId
-    ? readProjects().find(project => project.id === activeId)
-    : null;
+  const savedProject =
+    mode === "project" && activeId
+      ? readProjects().find(project => project.id === activeId)
+      : null;
 
   const packageName =
     savedProject?.packageName || $("packageName").value.trim();
@@ -1164,15 +1173,11 @@ $("buildButton").onclick = async () => {
 
   if (
     !file ||
-    !/\.(html?|zip)$/i.test(file.name) ||
+    !/\\.(html?|zip)$/i.test(file.name) ||
     file.size > 52428800 ||
     file.size === 0
   ) {
-    status(
-      "50MB 이하의 HTML 또는 ZIP 파일을 선택하세요.",
-      true
-    );
-
+    status("50MB 이하의 HTML 또는 ZIP 파일을 선택하세요.", true);
     return;
   }
 
@@ -1187,7 +1192,7 @@ $("buildButton").onclick = async () => {
     return;
   }
 
-  if (!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(packageName)) {
+  if (!/^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$/.test(packageName)) {
     status("패키지명을 확인하세요. 예: com.example.myapp", true);
     return;
   }
@@ -1208,6 +1213,7 @@ $("buildButton").onclick = async () => {
     updatedAt: new Date().toISOString()
   };
 
+  building = true;
   $("buildButton").disabled = true;
   $("backHome").disabled = true;
 
@@ -1216,18 +1222,14 @@ $("buildButton").onclick = async () => {
   try {
     const sessionResult = await client.auth.getSession();
 
-    if (sessionResult.error) {
-      throw sessionResult.error;
-    }
+    if (sessionResult.error) throw sessionResult.error;
 
     let session = sessionResult.data.session;
 
     if (!session) {
       const login = await client.auth.signInAnonymously();
 
-      if (login.error) {
-        throw login.error;
-      }
+      if (login.error) throw login.error;
 
       session = login.data.session;
     }
@@ -1244,9 +1246,7 @@ $("buildButton").onclick = async () => {
     form.append("versionName", versionName);
     form.append("versionCode", String(versionCode));
 
-    if (icon) {
-      form.append("iconFile", icon);
-    }
+    if (icon) form.append("iconFile", icon);
 
     const headers = {
       apikey: SUPABASE_PUBLISHABLE_KEY,
@@ -1254,14 +1254,11 @@ $("buildButton").onclick = async () => {
     };
 
     const result = await readResponse(
-      await fetch(
-        SUPABASE_URL + "/functions/v1/build-request",
-        {
-          method: "POST",
-          headers,
-          body: form
-        }
-      )
+      await fetch(SUPABASE_URL + "/functions/v1/build-request", {
+        method: "POST",
+        headers,
+        body: form
+      })
     );
 
     const jobId = result.job_id;
@@ -1273,44 +1270,30 @@ $("buildButton").onclick = async () => {
     status("APK를 만드는 중이에요.");
 
     for (let i = 0; i < 240; i++) {
-      await new Promise(
-        resolve => setTimeout(resolve, 5000)
-      );
+      await new Promise(resolve => setTimeout(resolve, 5000));
 
       const state = await readResponse(
-        await fetch(
-          SUPABASE_URL + "/functions/v1/build-status",
-          {
-            method: "POST",
-            headers: {
-              ...headers,
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-              job_id: jobId
-            })
-          }
-        )
+        await fetch(SUPABASE_URL + "/functions/v1/build-status", {
+          method: "POST",
+          headers: {
+            ...headers,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ job_id: jobId })
+        })
       );
 
       if (state.status === "failed") {
         throw new Error("GitHub 빌드에 실패했어요.");
       }
 
-      if (
-        state.status === "completed" &&
-        state.download_url
-      ) {
+      if (state.status === "completed" && state.download_url) {
         if (mode === "project") {
           saveProject(record);
 
-          // 첫 저장 후 패키지명 고정
           $("packageName").value = packageName;
           $("packageName").readOnly = true;
-          $("packageName").title =
-            "저장된 프로젝트의 패키지명은 변경할 수 없어요.";
 
-          // 다음 업데이트 버전 코드
           $("versionCode").value = versionCode + 1;
           $("versionCode").readOnly = true;
         }
@@ -1320,13 +1303,9 @@ $("buildButton").onclick = async () => {
         const filename = makeApkFilename(appName);
         const downloadUrl = new URL(state.download_url);
 
-        downloadUrl.searchParams.set(
-          "download",
-          filename
-        );
+        downloadUrl.searchParams.set("download", filename);
 
         const link = document.createElement("a");
-
         link.className = "download";
         link.href = downloadUrl.toString();
         link.download = filename;
@@ -1341,23 +1320,19 @@ $("buildButton").onclick = async () => {
       }
     }
 
-    throw new Error(
-      "빌드가 오래 걸려요. GitHub Actions를 확인하세요."
-    );
+    throw new Error("빌드가 오래 걸려요. GitHub Actions를 확인하세요.");
 
   } catch (error) {
-    status(
-      "요청 실패: " + (error.message || String(error)),
-      true
-    );
+    status("요청 실패: " + (error.message || String(error)), true);
 
   } finally {
+    building = false;
     $("buildButton").disabled = false;
     $("backHome").disabled = false;
   }
 };
 
-renderProjects();
+renderRoute();
 </script>
 
 </body>
