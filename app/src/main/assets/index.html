@@ -2,103 +2,275 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#10131d">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101320">
 <title>HTML to APK</title>
 
 <style>
 :root {
   color-scheme: dark;
-  --bg: #0d1018;
-  --panel: #181e2b;
-  --line: #303a4d;
-  --text: #f3f5fb;
-  --muted: #9aa5b8;
-  --blue: #5790ff;
-  --green: #a8f06a;
+  --bg: #101320;
+  --surface: #191e30;
+  --surface-2: #20273b;
+  --border: #303a53;
+  --text: #f1f4ff;
+  --muted: #a3aec8;
+  --blue: #6395ff;
+  --violet: #a58aff;
+  --mint: #78e6be;
+  --danger: #ff9da8;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
   min-height: 100vh;
   color: var(--text);
   background:
-    radial-gradient(ellipse at 75% -10%, #253552 0, transparent 40%),
+    radial-gradient(ellipse at 5% 0%, #27365c 0, transparent 38%),
+    radial-gradient(ellipse at 100% 20%, #292345 0, transparent 34%),
     var(--bg);
-  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
 }
 
 button, input { font: inherit; }
 button { cursor: pointer; }
-[hidden] { display: none !important; }
 
-.layout {
-  max-width: 1140px;
-  margin: auto;
-  padding: 24px 16px 48px;
+button:focus-visible,
+input:focus-visible,
+a:focus-visible,
+.file-btn:focus-within {
+  outline: 3px solid var(--violet);
+  outline-offset: 3px;
 }
 
-.top, .brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+button:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+
+.layout {
+  width: min(1120px, 100%);
+  margin: auto;
+  padding: 24px 24px 48px;
 }
 
 .top {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
-  margin-bottom: 38px;
+  gap: 12px;
+  padding: 0 0 22px;
+  margin-bottom: 26px;
+  border-bottom: 1px solid #ffffff12;
 }
 
-.brand { font-weight: 800; }
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 800;
+  font-size: 19px;
+  letter-spacing: -.6px;
+}
 
 .logo {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
-  background: var(--green);
-  color: #17200e;
-  border-radius: 12px;
-  font-size: 21px;
-  font-weight: 900;
+  border: 1px solid #ffffff30;
+  border-radius: 15px;
+  background: linear-gradient(140deg, #8d7bff, #427bff 65%, #50b9df);
+  box-shadow:
+    0 5px 22px #557cff40,
+    inset 0 1px 0 #ffffff55;
 }
 
-.muted, .sub, .help { color: var(--muted); }
+.logo svg {
+  width: 25px;
+  height: 25px;
+}
+
+.top-note, .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: .8px;
+}
+
+.top-note {
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 6px 12px;
+  letter-spacing: 0;
+}
+
+.top-note::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mint);
+  box-shadow: 0 0 12px #78e6be88;
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 22px;
+  padding: 32px;
+  border: 1px solid #7489db45;
+  border-radius: 26px;
+  background: linear-gradient(120deg, #232d4b, #222343 65%, #292245);
+  box-shadow:
+    0 15px 45px #07091630,
+    inset 0 1px 0 #ffffff12;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  width: 260px;
+  height: 260px;
+  right: -100px;
+  top: -170px;
+  border-radius: 50%;
+  background: #7b68ff55;
+  filter: blur(35px);
+  pointer-events: none;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+  max-width: 680px;
+}
 
 .eyebrow {
-  color: var(--green);
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 1.7px;
+  color: var(--mint);
+  text-transform: uppercase;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 19px;
+  height: 3px;
+  border-radius: 5px;
+  background: currentColor;
 }
 
 h1 {
-  font-size: clamp(30px, 5vw, 44px);
-  line-height: 1.15;
-  letter-spacing: -1.5px;
-  margin: 10px 0;
+  margin: 12px 0 10px;
+  font-size: clamp(30px, 5.5vw, 48px);
+  line-height: 1.18;
+  letter-spacing: -1.8px;
 }
 
 h2 {
-  font-size: 18px;
   margin: 0 0 5px;
+  font-size: 19px;
+  letter-spacing: -.5px;
 }
 
 p { margin: 0; }
-.hero { margin-bottom: 25px; }
+
+.muted, .sub, .help { color: var(--muted); }
+
+.hero-art {
+  position: absolute;
+  right: 42px;
+  top: 50%;
+  transform: translateY(-50%) rotate(5deg);
+  width: 164px;
+  height: 154px;
+  border-radius: 22px;
+  border: 1px solid #a8baff65;
+  background: linear-gradient(150deg, #5773baaa, #292d60);
+  box-shadow:
+    0 18px 35px #080d2e65,
+    inset 0 1px 0 #ffffff30;
+  padding: 15px;
+  opacity: .9;
+}
+
+.art-dots {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 18px;
+}
+
+.art-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #a9bfff;
+}
+
+.art-dots i:nth-child(2) { background: var(--violet); }
+.art-dots i:nth-child(3) { background: var(--mint); }
+
+.art-code {
+  color: #d4deff;
+  font: 700 29px/1.2 monospace;
+  text-align: center;
+}
+
+.art-lines {
+  margin-top: 14px;
+  display: grid;
+  gap: 5px;
+}
+
+.art-lines i {
+  height: 4px;
+  background: #aabaff75;
+  border-radius: 5px;
+}
+
+.art-lines i:nth-child(2) {
+  width: 72%;
+  background: #78e6be80;
+}
+
+.art-lines i:nth-child(3) { width: 50%; }
+
+.home-hero .hero-content {
+  max-width: calc(100% - 215px);
+}
+
+.start, .build, .choice, .small, .back,
+.browse, .file-btn, .download {
+  border: 0;
+  border-radius: 13px;
+  font-weight: 750;
+  color: var(--text);
+  transition: filter .15s, transform .15s, background .15s;
+}
+
+.start, .build {
+  background: linear-gradient(110deg, #477eff, #7869ee);
+  box-shadow:
+    0 8px 20px #4069df35,
+    inset 0 1px 0 #ffffff35;
+}
 
 .start {
   width: 100%;
   padding: 17px 20px;
-  background: var(--blue);
-  color: white;
-  border: 0;
-  border-radius: 14px;
-  font-size: 17px;
-  font-weight: 800;
   text-align: left;
+  font-size: 17px;
+}
+
+.start:hover, .build:hover, .choice:hover, .download:hover {
+  filter: brightness(1.1);
 }
 
 .choices, .fields, .grid {
@@ -108,30 +280,35 @@ p { margin: 0; }
 
 .choices {
   grid-template-columns: 1fr 1fr;
-  margin: 14px 0 24px;
+  margin: 14px 0 22px;
 }
 
 .choice {
-  min-height: 115px;
-  border: 1px solid #ffffff25;
-  border-radius: 16px;
   padding: 18px;
-  color: white;
   text-align: left;
+  min-height: 108px;
+  border: 1px solid #ffffff20;
+  border-radius: 17px;
 }
 
-.quick { background: #255eb9; }
-.project { background: #397d35; }
+.quick {
+  background: linear-gradient(135deg, #254c98, #303f7b);
+}
+
+.project {
+  background: linear-gradient(135deg, #225e50, #275344);
+}
 
 .choice strong {
   display: block;
   font-size: 18px;
-  margin-bottom: 7px;
+  margin-bottom: 5px;
 }
 
 .choice span {
+  color: #e0e8fa;
   font-size: 13px;
-  color: #e0e9ff;
+  font-weight: 500;
 }
 
 .saved { margin-top: 28px; }
@@ -143,22 +320,25 @@ p { margin: 0; }
 }
 
 .empty, .saved-item, .card {
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--panel);
+  border: 1px solid var(--border);
+  background: linear-gradient(145deg, #1c2235, #181d2d);
+  border-radius: 19px;
+  box-shadow: 0 8px 24px #080b1725;
 }
 
 .empty {
-  padding: 16px;
+  padding: 20px;
   color: var(--muted);
+  border-style: dashed;
 }
 
 .saved-item {
-  padding: 14px;
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 12px;
   flex-wrap: wrap;
+  padding: 16px;
 }
 
 .saved-item small {
@@ -166,20 +346,19 @@ p { margin: 0; }
   color: var(--muted);
 }
 
-.small {
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: #242d40;
-  padding: 8px 11px;
-  color: var(--text);
+.small, .back, .browse, .file-btn {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 8px 12px;
+  font-size: 13px;
 }
 
+.small { margin: 3px; }
+
 .back {
-  background: none;
-  border: 0;
-  color: #83a9ff;
-  padding: 8px 0;
-  margin-bottom: 18px;
+  background: transparent;
+  color: #b8c9ff;
+  margin-bottom: 16px;
 }
 
 .grid {
@@ -189,7 +368,7 @@ p { margin: 0; }
 }
 
 .card {
-  padding: 20px;
+  padding: 22px;
   margin-bottom: 18px;
 }
 
@@ -198,91 +377,93 @@ p { margin: 0; }
 .drop {
   display: grid;
   place-items: center;
-  min-height: 145px;
-  margin-top: 16px;
-  border: 1px dashed #46546d;
-  border-radius: 14px;
-  background: #111723;
   text-align: center;
-  padding: 16px;
+  padding: 20px;
+  margin-top: 16px;
+  min-height: 155px;
+  border: 1px dashed #58698c;
+  border-radius: 16px;
+  background: #121827;
 }
 
 .upload {
-  font-size: 25px;
-  color: var(--green);
-  margin-bottom: 8px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 9px;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: #263557;
+  color: #a6c1ff;
+  font-size: 24px;
 }
 
-.browse {
-  background: none;
-  border: 0;
-  color: var(--green);
-  text-decoration: underline;
+.browse, .file-btn {
+  display: inline-block;
+  margin-top: 8px;
+  color: #c0ceff;
 }
 
 .fileline {
   margin-top: 12px;
-  background: #20283a;
+  background: var(--surface-2);
   padding: 10px;
-  border-radius: 9px;
+  border-radius: 10px;
   overflow-wrap: anywhere;
 }
 
 .fields {
   grid-template-columns: 1fr 1fr;
-  margin-top: 15px;
+  margin-top: 18px;
+  gap: 16px;
 }
 
 .full { grid-column: 1 / -1; }
 
 label {
   display: block;
-  color: #c6cede;
+  color: #d1daf0;
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 700;
   margin-bottom: 6px;
 }
 
 .input {
   width: 100%;
-  padding: 11px 12px;
-  border: 1px solid #323d52;
-  background: #101520;
+  padding: 12px 13px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #121827;
   color: var(--text);
-  border-radius: 10px;
-  outline: none;
 }
-
-.input:focus { border-color: var(--blue); }
 
 .input[readonly] {
   color: var(--muted);
-  background: #20283a;
-  cursor: default;
+  background: #232b3e;
 }
 
 .help {
   margin-top: 6px;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .iconrow {
   display: flex;
   align-items: center;
   gap: 14px;
+  flex-wrap: wrap;
 }
 
 .preview {
-  width: 64px;
-  height: 64px;
-  flex: none;
-  border: 1px solid var(--line);
-  border-radius: 15px;
+  width: 66px;
+  height: 66px;
   display: grid;
   place-items: center;
-  background: #20283a;
-  color: var(--muted);
   overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface-2);
+  color: var(--muted);
   font-size: 12px;
 }
 
@@ -292,18 +473,9 @@ label {
   object-fit: contain;
 }
 
-.file-btn {
-  display: inline-block;
-  padding: 9px 12px;
-  background: #20283a;
-  border: 1px solid #3a465b;
-  border-radius: 9px;
-  cursor: pointer;
-}
-
 .tip {
   padding: 12px 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--border);
   font-size: 13px;
   color: var(--muted);
 }
@@ -311,8 +483,9 @@ label {
 .summary {
   margin: 18px 0;
   padding: 14px;
-  border-radius: 12px;
-  background: #111722;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: #141a29;
   overflow-wrap: anywhere;
 }
 
@@ -324,57 +497,60 @@ label {
 
 .build {
   width: 100%;
-  border: 0;
-  border-radius: 11px;
-  padding: 13px;
-  font-weight: 800;
-  background: var(--blue);
-  color: white;
+  padding: 14px;
 }
 
-.build.project-mode { background: #55a34a; }
-
-button:disabled {
-  opacity: .55;
-  cursor: not-allowed;
+.build.project-mode {
+  background: linear-gradient(110deg, #247b60, #378361);
 }
 
 .status {
   margin-top: 12px;
-  padding: 12px;
-  background: #20283a;
-  border-radius: 10px;
+  padding: 13px;
+  background: var(--surface-2);
+  border-radius: 12px;
   font-size: 13px;
+  overflow-wrap: anywhere;
 }
 
-.error { color: #ff8d91; }
+.error { color: var(--danger); }
 
 .download {
   display: inline-block;
-  margin-top: 10px;
-  background: var(--blue);
-  color: white;
-  text-decoration: none;
-  border-radius: 8px;
   padding: 10px 14px;
-  font-weight: 700;
+  margin-top: 10px;
+  background: #416ed2;
+  text-decoration: none;
 }
 
 footer {
+  margin-top: 28px;
   text-align: center;
-  color: #657187;
-  font-size: 11px;
-  margin-top: 26px;
+  color: var(--muted);
+  font-size: 12px;
 }
 
-@media(max-width:760px) {
-  .grid, .choices { grid-template-columns: 1fr; }
+@media(max-width:850px) {
+  .hero-art { display: none; }
+  .home-hero .hero-content { max-width: none; }
+  .grid { grid-template-columns: 1fr; }
+}
+
+@media(max-width:520px) {
+  .layout { padding: 16px 14px 32px; }
+  .top { margin-bottom: 18px; padding-bottom: 15px; }
   .top-note { display: none; }
+  .hero { padding: 23px 19px; border-radius: 20px; }
+  .choices, .fields { grid-template-columns: 1fr; }
+  .full { grid-column: auto; }
+  .card { padding: 17px; }
 }
 
-@media(max-width:430px) {
-  .fields { grid-template-columns: 1fr; }
-  .full { grid-column: auto; }
+@media(prefers-reduced-motion:reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }
 </style>
 </head>
@@ -384,32 +560,49 @@ footer {
 
 <header class="top">
   <div class="brand">
-    <div class="logo">H</div>
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"
+        stroke="white" stroke-width="1.8"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-14-2 18"/>
+      </svg>
+    </div>
     HTML to APK
   </div>
-  <span class="top-note muted">웹 프로젝트를 Android 앱으로</span>
+  <span class="top-note">Android Builder</span>
 </header>
 
 <section id="home">
-  <div class="hero">
-    <div class="eyebrow">ANDROID APP BUILDER</div>
-    <h1>웹 프로젝트를 앱으로<br>간편하게 바꿔 보세요.</h1>
-    <p class="muted">원하는 방식으로 APK를 만들 수 있어요.</p>
+
+  <div class="hero home-hero">
+    <div class="hero-content">
+      <div class="eyebrow">Android App Builder</div>
+      <h1>웹 프로젝트를<br>앱으로 바꿔 보세요.</h1>
+      <p class="muted">
+        HTML과 ZIP 파일로 Android APK를 만들고 프로젝트를 관리하세요.
+      </p>
+    </div>
+
+    <div class="hero-art" aria-hidden="true">
+      <div class="art-dots"><i></i><i></i><i></i></div>
+      <div class="art-code">&lt;/&gt;</div>
+      <div class="art-lines"><i></i><i></i><i></i></div>
+    </div>
   </div>
 
-  <button class="start" id="showChoices">
+  <button class="start" id="showChoices" type="button">
     ＋ 새 프로젝트 시작
   </button>
 
   <div class="choices" id="choices" hidden>
-    <button class="choice quick" id="quickStart">
+    <button class="choice quick" id="quickStart" type="button">
       <strong>빠른 APK 제작</strong>
-      <span>프로젝트 목록에 저장하지 않고 APK를 만들어요.</span>
+      <span>프로젝트를 목록에 저장하지 않고 바로 제작해요.</span>
     </button>
 
-    <button class="choice project" id="projectStart">
+    <button class="choice project" id="projectStart" type="button">
       <strong>프로젝트 시작</strong>
-      <span>프로젝트 정보를 저장하고 나중에 업데이트해요.</span>
+      <span>앱 정보를 저장하고 나중에 업데이트해요.</span>
     </button>
   </div>
 
@@ -417,29 +610,41 @@ footer {
     <h2>내 프로젝트</h2>
     <div class="saved-list" id="savedList"></div>
   </section>
+
 </section>
 
 <section id="builder" hidden>
-  <button class="back" id="backHome">← 처음으로</button>
+
+  <button class="back" id="backHome" type="button">
+    ← 처음으로
+  </button>
 
   <div class="hero">
-    <div class="eyebrow" id="modeLabel"></div>
-    <h1 id="modeHeading"></h1>
-    <p class="muted">HTML 또는 ZIP 파일과 앱 정보를 선택하세요.</p>
+    <div class="hero-content">
+      <div class="eyebrow" id="modeLabel"></div>
+      <h1 id="modeHeading"></h1>
+      <p class="muted">
+        파일과 앱 정보를 설정한 뒤 APK를 제작하세요.
+      </p>
+    </div>
   </div>
 
   <div class="grid">
+
     <div>
+
       <section class="card">
         <h2>웹 프로젝트</h2>
         <p class="sub">HTML 파일 하나 또는 웹 프로젝트 ZIP을 선택하세요.</p>
 
         <div class="drop" id="drop">
           <div>
-            <div class="upload">↑</div>
+            <div class="upload" aria-hidden="true">↑</div>
             <strong>파일을 여기에 끌어다 놓으세요</strong>
             <br>
-            <button class="browse" id="browse">파일 찾아보기</button>
+            <button class="browse" id="browse" type="button">
+              파일 찾아보기
+            </button>
           </div>
         </div>
 
@@ -451,14 +656,19 @@ footer {
         >
 
         <div class="fileline" id="fileline" hidden></div>
-        <p class="help">ZIP 안의 시작 화면은 index.html이어야 해요.</p>
+
+        <p class="help">
+          ZIP 안의 시작 화면은 index.html이어야 해요.
+        </p>
       </section>
 
       <section class="card">
+
         <h2>앱 정보</h2>
-        <p class="sub">APK에 표시할 정보를 입력하세요.</p>
+        <p class="sub">APK에 사용할 이름과 설정을 입력하세요.</p>
 
         <div class="fields">
+
           <div class="full" id="projectNameField" hidden>
             <label for="projectName">프로젝트 이름</label>
             <input class="input" id="projectName">
@@ -472,7 +682,9 @@ footer {
               value="내 웹 앱"
               maxlength="40"
             >
-            <p class="help">입력한 이름으로 APK를 다운로드해요.</p>
+            <p class="help">
+              입력한 이름으로 APK를 다운로드해요.
+            </p>
           </div>
 
           <div class="full">
@@ -482,6 +694,8 @@ footer {
               id="packageName"
               value="com.example.mywebapp"
               autocomplete="off"
+              autocapitalize="none"
+              spellcheck="false"
             >
             <p class="help">
               프로젝트를 처음 저장하면 패키지명은 고정돼요.
@@ -503,15 +717,19 @@ footer {
               value="1"
             >
             <p class="help">
-              저장 프로젝트는 업데이트마다 자동으로 1씩 증가해요.
+              저장 프로젝트는 업데이트마다 1씩 증가해요.
             </p>
           </div>
 
           <div class="full">
+
             <label>앱 아이콘</label>
 
             <div class="iconrow">
-              <div class="preview" id="iconPreview">아이콘</div>
+
+              <div class="preview" id="iconPreview">
+                아이콘
+              </div>
 
               <div>
                 <label class="file-btn" for="iconFile">
@@ -525,40 +743,69 @@ footer {
                   hidden
                 >
 
-                <p class="help">PNG, JPG, WEBP · 최대 5MB</p>
+                <p class="help">
+                  PNG, JPG, WEBP · 최대 5MB
+                </p>
 
-                <button class="browse" id="clearIcon" hidden>
+                <button
+                  class="browse"
+                  id="clearIcon"
+                  type="button"
+                  hidden
+                >
                   아이콘 선택 해제
                 </button>
               </div>
+
             </div>
           </div>
+
         </div>
       </section>
+
     </div>
 
     <aside class="card">
-      <h2>시작하기 전에</h2>
 
-      <div class="tip">✓ HTML 또는 ZIP 파일을 선택하세요.</div>
-      <div class="tip">✓ 선택한 이미지를 APK 앱 아이콘으로 적용해요.</div>
-      <div class="tip">✓ 저장된 프로젝트의 패키지명은 고정돼요.</div>
+      <h2>빌드 미리보기</h2>
+      <p class="sub">현재 앱 설정을 확인하세요.</p>
 
       <div class="summary">
         <strong id="summaryName">내 웹 앱</strong>
         <span id="summaryPackage">com.example.mywebapp</span>
       </div>
 
-      <button class="build" id="buildButton">
+      <button class="build" id="buildButton" type="button">
         APK 만들기
       </button>
 
-      <div class="status" id="status" role="status" hidden></div>
+      <div
+        class="status"
+        id="status"
+        role="status"
+        hidden
+      ></div>
+
+      <div class="tip">
+        ✓ HTML 또는 ZIP 파일을 선택하세요.
+      </div>
+
+      <div class="tip">
+        ✓ 선택한 이미지를 앱 아이콘으로 적용해요.
+      </div>
+
+      <div class="tip">
+        ✓ 저장된 프로젝트는 다시 열어 업데이트할 수 있어요.
+      </div>
+
     </aside>
+
   </div>
+
 </section>
 
-<footer>HTML to APK</footer>
+<footer>HTML to APK · Android App Builder</footer>
+
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -600,6 +847,7 @@ function writeProjects(projects) {
 
 function status(message, error = false) {
   const element = $("status");
+
   element.hidden = false;
   element.className = "status" + (error ? " error" : "");
   element.textContent = message;
@@ -607,14 +855,17 @@ function status(message, error = false) {
 
 function renderProjects() {
   const list = $("savedList");
+
   list.replaceChildren();
 
   const projects = readProjects();
 
   if (!projects.length) {
     const empty = document.createElement("div");
+
     empty.className = "empty";
     empty.textContent = "저장된 프로젝트가 아직 없어요.";
+
     list.append(empty);
     return;
   }
@@ -638,11 +889,13 @@ function renderProjects() {
     const actions = document.createElement("div");
 
     const open = document.createElement("button");
+
     open.className = "small";
     open.textContent = "열기 / 업데이트";
     open.onclick = () => showBuilder("project", project);
 
     const remove = document.createElement("button");
+
     remove.className = "small";
     remove.textContent = "목록 삭제";
 
@@ -693,7 +946,9 @@ function showBuilder(selectedMode, project = null) {
   $("projectNameField").hidden = mode !== "project";
 
   $("modeLabel").textContent =
-    mode === "project" ? "저장 프로젝트" : "빠른 APK 제작";
+    mode === "project"
+      ? "저장 프로젝트"
+      : "빠른 APK 제작";
 
   $("modeHeading").textContent =
     project
@@ -826,6 +1081,7 @@ $("iconFile").onchange = () => {
   iconUrl = URL.createObjectURL(file);
 
   const image = document.createElement("img");
+
   image.src = iconUrl;
   image.alt = "앱 아이콘";
 
@@ -916,6 +1172,7 @@ $("buildButton").onclick = async () => {
       "50MB 이하의 HTML 또는 ZIP 파일을 선택하세요.",
       true
     );
+
     return;
   }
 
@@ -1069,6 +1326,7 @@ $("buildButton").onclick = async () => {
         );
 
         const link = document.createElement("a");
+
         link.className = "download";
         link.href = downloadUrl.toString();
         link.download = filename;
@@ -1101,5 +1359,6 @@ $("buildButton").onclick = async () => {
 
 renderProjects();
 </script>
+
 </body>
 </html>
