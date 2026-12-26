@@ -4,31 +4,24 @@ on:
   workflow_dispatch:
     inputs:
       job_id:
-        description: Build job ID
         required: true
         type: string
       app_name:
-        description: App name
         required: true
         type: string
       package_name:
-        description: Package name
         required: true
         type: string
       version_name:
-        description: Version name
         required: true
         type: string
       version_code:
-        description: Version code
         required: true
         type: string
       html_path:
-        description: Uploaded HTML or ZIP path
         required: true
         type: string
       icon_path:
-        description: Uploaded icon path
         required: false
         default: ""
         type: string
@@ -36,6 +29,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
 
     steps:
       - name: Get the code
@@ -62,9 +58,12 @@ jobs:
           HTML_PATH: ${{ inputs.html_path }}
         run: |
           python3 - <<'PY'
-          import os
-          import shutil
           import io
+          import os
+          import json
+          import html
+          import stat
+          import shutil
           import urllib.parse
           import urllib.request
           import zipfile
@@ -73,6 +72,10 @@ jobs:
           base = os.environ["SUPABASE_URL"].rstrip("/")
           key = os.environ["SUPABASE_SECRET_KEY"]
           path = os.environ["HTML_PATH"]
+
+          if not base or not key or not path:
+              raise ValueError("Supabase 설정 또는 파일 경로가 없어요.")
+
           encoded = urllib.parse.quote(path, safe="/")
 
           request = urllib.request.Request(
@@ -83,8 +86,11 @@ jobs:
               },
           )
 
-          with urllib.request.urlopen(request) as response:
-              data = response.read()
+          with urllib.request.urlopen(request, timeout=120) as response:
+              data = response.read(50 * 1024 * 1024 + 1)
+
+          if len(data) > 50 * 1024 * 1024:
+              raise ValueError("파일은 50MB 이하여야 해요.")
 
           assets = Path("app/src/main/assets")
           shutil.rmtree(assets, ignore_errors=True)
@@ -92,40 +98,109 @@ jobs:
 
           if path.lower().endswith(".zip"):
               with zipfile.ZipFile(io.BytesIO(data)) as archive:
-                  files = [
-                      n for n in archive.namelist()
-                      if not n.endswith("/")
-                      and not PurePosixPath(n).is_absolute()
-                      and ".." not in PurePosixPath(n).parts
-                  ]
+                  files = {}
+                  total = 0
 
-                  indexes = [
-                      n for n in files
-                      if PurePosixPath(n).name.lower() == "index.html"
-                  ]
+                  for info in archive.infolist():
+                      if info.is_dir():
+                          continue
 
-                  if not indexes:
-                      raise ValueError("ZIP에 index.html이 없어요.")
-
-                  index = min(indexes, key=lambda n: len(PurePosixPath(n).parts))
-                  root = PurePosixPath(index).parent
-
-                  for name in files:
+                      name = info.filename.replace("\\", "/")
                       item = PurePosixPath(name)
-                      if root != PurePosixPath("."):
-                          if not item.is_relative_to(root):
-                              continue
-                          item = item.relative_to(root)
 
-                      target = assets.joinpath(*item.parts)
-                      target.parent.mkdir(parents=True, exist_ok=True)
+                      if (
+                          item.is_absolute()
+                          or ".." in item.parts
+                          or not item.parts
+                          or ":" in item.parts[0]
+                          or stat.S_ISLNK(info.external_attr >> 16)
+                      ):
+                          raise ValueError("허용되지 않는 ZIP 경로예요.")
 
-                      if item == PurePosixPath("index.html"):
-                          target.write_bytes(archive.read(name))
+                      if item.parts[0] == "__MACOSX":
+                          continue
+
+                      if item.name == ".DS_Store":
+                          continue
+
+                      normalized = item.as_posix()
+
+                      if normalized in files:
+                          raise ValueError("ZIP에 중복 경로가 있어요.")
+
+                      total += info.file_size
+
+                      if total > 250 * 1024 * 1024:
+                          raise ValueError("압축 해제 크기가 너무 커요.")
+
+                      if len(files) >= 10000:
+                          raise ValueError("ZIP 파일 수가 너무 많아요.")
+
+                      files[normalized] = info
+
+                  # index.html 외의 HTML 파일명도 허용
+                  pages = [
+                      name for name in files
+                      if PurePosixPath(name).suffix.lower()
+                      in (".html", ".htm")
+                  ]
+
+                  if not pages:
+                      raise ValueError("ZIP 안에 HTML 파일이 없어요.")
+
+                  def priority(name):
+                      p = PurePosixPath(name)
+
+                      if name == "index.html":
+                          rank = 0
+                      elif p.name.lower() == "index.html":
+                          rank = 1
                       else:
-                          target.write_bytes(archive.read(name))
-          else:
+                          rank = 2
+
+                      return (rank, len(p.parts), name.lower(), name)
+
+                  entry = min(pages, key=priority)
+                  print("시작 HTML:", entry)
+
+                  # 사진, CSS, JS, 하위 폴더를 함께 복사
+                  for name, info in files.items():
+                      target = assets.joinpath(
+                          *PurePosixPath(name).parts
+                      )
+
+                      target.parent.mkdir(
+                          parents=True,
+                          exist_ok=True
+                      )
+
+                      with archive.open(info) as src:
+                          with target.open("wb") as dst:
+                              shutil.copyfileobj(src, dst)
+
+                  # 시작 파일 이름이 달라도 실행되도록 연결
+                  if entry != "index.html":
+                      url = "./" + urllib.parse.quote(
+                          entry, safe="/"
+                      )
+
+                      js_url = json.dumps(url)
+                      link = html.escape(url, quote=True)
+
+                      (assets / "index.html").write_text(
+                          '<!doctype html>'
+                          '<meta charset="utf-8">'
+                          f'<script>location.replace({js_url});</script>'
+                          f'<a href="{link}">시작 화면 열기</a>',
+                          encoding="utf-8",
+                      )
+
+          elif path.lower().endswith((".html", ".htm")):
               (assets / "index.html").write_bytes(data)
+
+          else:
+              raise ValueError("HTML 또는 ZIP만 사용할 수 있어요.")
+
           PY
 
       - name: Apply selected app icon
@@ -149,7 +224,11 @@ jobs:
 
           base = os.environ["SUPABASE_URL"].rstrip("/")
           key = os.environ["SUPABASE_SECRET_KEY"]
-          path = urllib.parse.quote(os.environ["ICON_PATH"], safe="/")
+
+          path = urllib.parse.quote(
+              os.environ["ICON_PATH"],
+              safe="/"
+          )
 
           request = urllib.request.Request(
               f"{base}/storage/v1/object/html-files/{path}",
@@ -159,7 +238,9 @@ jobs:
               },
           )
 
-          with urllib.request.urlopen(request) as response:
+          with urllib.request.urlopen(
+              request, timeout=120
+          ) as response:
               data = response.read(5 * 1024 * 1024 + 1)
 
           if len(data) > 5 * 1024 * 1024:
@@ -168,8 +249,10 @@ jobs:
           with Image.open(io.BytesIO(data)) as source:
               if source.format not in ("PNG", "JPEG", "WEBP"):
                   raise ValueError("지원하지 않는 이미지예요.")
+
               if source.width * source.height > 25000000:
                   raise ValueError("이미지 해상도가 너무 커요.")
+
               image = ImageOps.exif_transpose(source).convert("RGBA")
 
           densities = [
@@ -181,29 +264,51 @@ jobs:
           ]
 
           for size, density in densities:
-              folder = Path("app/src/main/res") / ("mipmap-" + density)
+              folder = (
+                  Path("app/src/main/res")
+                  / ("mipmap-" + density)
+              )
+
               folder.mkdir(parents=True, exist_ok=True)
 
               fitted = ImageOps.contain(
-                  image, (size, size), Image.Resampling.LANCZOS
+                  image,
+                  (size, size),
+                  Image.Resampling.LANCZOS
               )
-              canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+
+              canvas = Image.new(
+                  "RGBA", (size, size), (0, 0, 0, 0)
+              )
+
               canvas.alpha_composite(
                   fitted,
-                  ((size - fitted.width) // 2, (size - fitted.height) // 2),
+                  (
+                      (size - fitted.width) // 2,
+                      (size - fitted.height) // 2
+                  )
               )
+
               canvas.save(folder / "selected_app_icon.png")
 
           manifest = Path("app/src/main/AndroidManifest.xml")
-          xml = manifest.read_text()
-          xml = re.sub(r'\s+android:(?:icon|roundIcon)="[^"]*"', "", xml)
+          xml = manifest.read_text(encoding="utf-8")
+
+          xml = re.sub(
+              r'\s+android:(?:icon|roundIcon)="[^"]*"',
+              "",
+              xml
+          )
+
           xml = xml.replace(
               "<application",
               '<application android:icon="@mipmap/selected_app_icon" '
               'android:roundIcon="@mipmap/selected_app_icon"',
               1,
           )
-          manifest.write_text(xml)
+
+          manifest.write_text(xml, encoding="utf-8")
+
           PY
 
       - name: Build APK
