@@ -1,68 +1,124 @@
 package com.example.htmltoapk;
 
-import android.Manifest;
 import android.app.Activity;
-import android.app.DownloadManager;
-import android.content.ActivityNotFoundException;
-import android.content.Context;
-import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
-import android.os.Environment;
-import android.webkit.ValueCallback;
-import android.webkit.WebChromeClient;
-import android.webkit.WebResourceRequest;
+import android.content.Intent;
+import android.net.Uri;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.Toast;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.ValueCallback;
+import android.webkit.ConsoleMessage;
 
+import java.io.InputStream;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Locale;
 
 public class MainActivity extends Activity {
 
-    private static final int FILE_PICKER_REQUEST = 100;
-    private static final int STORAGE_PERMISSION_REQUEST = 101;
-
-    private static final String STORAGE_HOST =
-        "nmbaxkxotnrionxhkeqr.supabase.co";
-
-    private ValueCallback<Uri[]> filePathCallback;
     private WebView webView;
+    private ValueCallback<Uri[]> fileCallback;
 
-    private String pendingUrl;
-    private String pendingName;
+    private static final int FILE_REQUEST = 1001;
+
+    private static final String HOST =
+        "appassets.androidplatform.net";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         webView = new WebView(this);
+        setContentView(webView);
 
-        webView.setBackgroundColor(0xFF0D1018);
+        WebSettings settings = webView.getSettings();
 
-        webView.getSettings().setJavaScriptEnabled(true);
-        webView.getSettings().setDomStorageEnabled(true);
-        webView.getSettings().setAllowFileAccess(true);
-        webView.getSettings().setAllowContentAccess(true);
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setDatabaseEnabled(true);
+
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(true);
+
+        settings.setMixedContentMode(
+            WebSettings.MIXED_CONTENT_NEVER_ALLOW
+        );
 
         webView.setWebViewClient(new WebViewClient() {
 
             @Override
-            public boolean shouldOverrideUrlLoading(
-                    WebView view,
-                    WebResourceRequest request
+            public WebResourceResponse shouldInterceptRequest(
+                WebView view,
+                WebResourceRequest request
             ) {
-
                 Uri uri = request.getUrl();
 
-                if (isApkDownload(uri)) {
+                if (!"https".equals(uri.getScheme())
+                    || !HOST.equals(uri.getHost())) {
+                    return null;
+                }
 
-                    startApkDownload(
-                        uri.toString(),
-                        uri.getQueryParameter("download")
+                String path = uri.getPath();
+
+                if (path == null || !path.startsWith("/assets/")) {
+                    return null;
+                }
+
+                String assetPath = path.substring(8);
+
+                if (assetPath.contains("..")) {
+                    return null;
+                }
+
+                try {
+                    InputStream stream =
+                        getAssets().open(assetPath);
+
+                    String mime = getMimeType(assetPath);
+
+                    return new WebResourceResponse(
+                        mime,
+                        mime.startsWith("text/") ? "UTF-8" : null,
+                        stream
                     );
+
+                } catch (Exception e) {
+                    android.util.Log.e(
+                        "HTML_TO_APK",
+                        "Asset load failed",
+                        e
+                    );
+
+                    return null;
+                }
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(
+                WebView view,
+                WebResourceRequest request
+            ) {
+                Uri uri = request.getUrl();
+
+                if ("https".equals(uri.getScheme())
+                    && HOST.equals(uri.getHost())) {
+                    return false;
+                }
+
+                if (request.isForMainFrame()) {
+                    if ("https".equals(uri.getScheme())
+                        || "http".equals(uri.getScheme())) {
+                        try {
+                            startActivity(
+                                new Intent(Intent.ACTION_VIEW, uri)
+                            );
+                        } catch (Exception ignored) {
+                        }
+                    }
 
                     return true;
                 }
@@ -71,285 +127,136 @@ public class MainActivity extends Activity {
             }
         });
 
-        webView.setDownloadListener(
-            (url, userAgent, disposition, mimeType, length) -> {
-
-                Uri uri = Uri.parse(url);
-
-                if (isApkDownload(uri)) {
-
-                    startApkDownload(
-                        url,
-                        uri.getQueryParameter("download")
-                    );
-
-                } else {
-
-                    Toast.makeText(
-                        this,
-                        "지원하지 않는 다운로드예요.",
-                        Toast.LENGTH_LONG
-                    ).show();
-                }
-            }
-        );
-
         webView.setWebChromeClient(new WebChromeClient() {
 
             @Override
             public boolean onShowFileChooser(
-                    WebView view,
-                    ValueCallback<Uri[]> callback,
-                    FileChooserParams params
+                WebView view,
+                ValueCallback<Uri[]> callback,
+                FileChooserParams params
             ) {
-
-                if (filePathCallback != null) {
-                    filePathCallback.onReceiveValue(null);
+                if (fileCallback != null) {
+                    fileCallback.onReceiveValue(null);
                 }
 
-                filePathCallback = callback;
+                fileCallback = callback;
 
                 try {
-
                     Intent intent = params.createIntent();
-
-                    startActivityForResult(
-                        intent,
-                        FILE_PICKER_REQUEST
-                    );
-
+                    startActivityForResult(intent, FILE_REQUEST);
                     return true;
 
-                } catch (ActivityNotFoundException exception) {
-
-                    filePathCallback.onReceiveValue(null);
-                    filePathCallback = null;
-
-                    return true;
+                } catch (Exception e) {
+                    fileCallback.onReceiveValue(null);
+                    fileCallback = null;
+                    return false;
                 }
+            }
+
+            @Override
+            public boolean onConsoleMessage(ConsoleMessage message) {
+                android.util.Log.d(
+                    "HTML_TO_APK_JS",
+                    message.message()
+                );
+
+                return true;
             }
         });
 
-        setContentView(webView);
-
         webView.loadUrl(
-            "file:///android_asset/index.html"
+            "https://" + HOST + "/assets/index.html"
         );
     }
 
-    private boolean isApkDownload(Uri uri) {
+    private String getMimeType(String path) {
+        String p = path.toLowerCase(Locale.ROOT);
 
-        return "https".equalsIgnoreCase(uri.getScheme())
-            && STORAGE_HOST.equalsIgnoreCase(uri.getHost())
-            && uri.getPath() != null
-            && uri.getPath().startsWith("/storage/v1/object/")
-            && uri.getQueryParameter("download") != null;
-    }
+        if (p.endsWith(".html") || p.endsWith(".htm"))
+            return "text/html";
 
-    private void startApkDownload(
-            String url,
-            String name
-    ) {
+        if (p.endsWith(".js") || p.endsWith(".mjs"))
+            return "application/javascript";
 
-        if (
-            Build.VERSION.SDK_INT <= 28 &&
-            checkSelfPermission(
-                Manifest.permission.WRITE_EXTERNAL_STORAGE
-            ) != PackageManager.PERMISSION_GRANTED
-        ) {
+        if (p.endsWith(".css"))
+            return "text/css";
 
-            pendingUrl = url;
-            pendingName = name;
+        if (p.endsWith(".json"))
+            return "application/json";
 
-            requestPermissions(
-                new String[]{
-                    Manifest.permission.WRITE_EXTERNAL_STORAGE
-                },
-                STORAGE_PERMISSION_REQUEST
-            );
+        if (p.endsWith(".png"))
+            return "image/png";
 
-            return;
-        }
+        if (p.endsWith(".jpg") || p.endsWith(".jpeg"))
+            return "image/jpeg";
 
-        enqueueApk(url, name);
-    }
+        if (p.endsWith(".webp"))
+            return "image/webp";
 
-    private void enqueueApk(
-            String url,
-            String name
-    ) {
+        if (p.endsWith(".svg"))
+            return "image/svg+xml";
 
-        try {
+        if (p.endsWith(".gif"))
+            return "image/gif";
 
-            String safeName;
+        if (p.endsWith(".woff2"))
+            return "font/woff2";
 
-            if (name == null || name.trim().isEmpty()) {
+        if (p.endsWith(".zip"))
+            return "application/zip";
 
-                safeName = "app.apk";
-
-            } else {
-
-                safeName = name.trim();
-
-                StringBuilder cleaned = new StringBuilder();
-
-                for (char character : safeName.toCharArray()) {
-
-                    if (
-                        "\\\\/:*?\"<>|".indexOf(character) >= 0 ||
-                        Character.isISOControl(character)
-                    ) {
-
-                        cleaned.append('_');
-
-                    } else {
-
-                        cleaned.append(character);
-                    }
-                }
-
-                safeName = cleaned.toString();
-            }
-
-            if (
-                !safeName.toLowerCase(Locale.ROOT).endsWith(".apk")
-            ) {
-
-                safeName += ".apk";
-            }
-
-            DownloadManager.Request request =
-                new DownloadManager.Request(
-                    Uri.parse(url)
-                );
-
-            request.setTitle(safeName);
-
-            request.setMimeType(
-                "application/vnd.android.package-archive"
-            );
-
-            request.setNotificationVisibility(
-                DownloadManager.Request
-                    .VISIBILITY_VISIBLE_NOTIFY_COMPLETED
-            );
-
-            request.setDestinationInExternalPublicDir(
-                Environment.DIRECTORY_DOWNLOADS,
-                safeName
-            );
-
-            DownloadManager manager =
-                (DownloadManager) getSystemService(
-                    Context.DOWNLOAD_SERVICE
-                );
-
-            if (manager == null) {
-                throw new IllegalStateException();
-            }
-
-            manager.enqueue(request);
-
-            Toast.makeText(
-                this,
-                "APK 다운로드를 시작했어요.",
-                Toast.LENGTH_SHORT
-            ).show();
-
-        } catch (Exception exception) {
-
-            Toast.makeText(
-                this,
-                "다운로드를 시작하지 못했어요.",
-                Toast.LENGTH_LONG
-            ).show();
-        }
-    }
-
-    @Override
-    public void onRequestPermissionsResult(
-            int requestCode,
-            String[] permissions,
-            int[] results
-    ) {
-
-        super.onRequestPermissionsResult(
-            requestCode,
-            permissions,
-            results
-        );
-
-        if (
-            requestCode == STORAGE_PERMISSION_REQUEST
-        ) {
-
-            if (
-                results.length > 0 &&
-                results[0] == PackageManager.PERMISSION_GRANTED &&
-                pendingUrl != null
-            ) {
-
-                enqueueApk(
-                    pendingUrl,
-                    pendingName
-                );
-
-            } else {
-
-                Toast.makeText(
-                    this,
-                    "저장 권한이 필요해요.",
-                    Toast.LENGTH_LONG
-                ).show();
-            }
-
-            pendingUrl = null;
-            pendingName = null;
-        }
+        return "application/octet-stream";
     }
 
     @Override
     protected void onActivityResult(
-            int requestCode,
-            int resultCode,
-            Intent data
+        int requestCode,
+        int resultCode,
+        Intent data
     ) {
-
         super.onActivityResult(
             requestCode,
             resultCode,
             data
         );
 
-        if (
-            requestCode == FILE_PICKER_REQUEST &&
-            filePathCallback != null
-        ) {
+        if (requestCode == FILE_REQUEST
+            && fileCallback != null) {
 
-            Uri[] results =
-                WebChromeClient.FileChooserParams.parseResult(
-                    resultCode,
-                    data
-                );
+            Uri[] result = null;
 
-            filePathCallback.onReceiveValue(results);
-            filePathCallback = null;
+            try {
+                result = WebChromeClient.FileChooserParams
+                    .parseResult(resultCode, data);
+            } catch (Exception ignored) {
+            }
+
+            fileCallback.onReceiveValue(result);
+            fileCallback = null;
         }
     }
 
     @Override
     public void onBackPressed() {
-
-        if (
-            webView != null &&
-            webView.canGoBack()
-        ) {
-
+        if (webView != null && webView.canGoBack()) {
             webView.goBack();
-
         } else {
-
             super.onBackPressed();
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (fileCallback != null) {
+            fileCallback.onReceiveValue(null);
+            fileCallback = null;
+        }
+
+        if (webView != null) {
+            webView.destroy();
+            webView = null;
+        }
+
+        super.onDestroy();
     }
 }
