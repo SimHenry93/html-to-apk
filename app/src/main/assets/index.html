@@ -571,8 +571,6 @@ footer {
   background:var(--surface2); color:var(--text); font-weight:700; }
 .shop-card .shop-action { margin-top:auto; }
 .shop-message { margin:14px 0; color:var(--muted); min-height:1.5em; }
-.shop-color { display:flex; align-items:center; gap:10px; margin:12px 0; }
-.shop-color input { width:45px; height:36px; border:0; background:transparent; }
 
 /* 상단 포인트와 하단 내비게이션 */
 .layout { padding-bottom:calc(115px + env(safe-area-inset-bottom, 0px)); }
@@ -622,6 +620,134 @@ footer {
 @media(prefers-reduced-motion:reduce) {
   .bottom-nav button { transition:none; }
 }
+
+#choosePage { margin:16px 0 24px; }
+#choosePage .project-window { margin:0; }
+#choosePage .hero { margin-bottom:12px; }
+#choosePage .hero h1 { font-size:clamp(22px,4vw,30px); }
+/* 설정 화면 */
+.settings-hero h1 { font-size:clamp(40px,7vw,64px); letter-spacing:-2px; }
+.settings-card { padding:18px; border:1px solid var(--border); border-radius:20px; background:var(--surface); }
+.background-card { margin-top:12px; }
+.splash-fields { border:0; padding:0; margin:0; min-width:0; }
+.splash-locked .splash-fields { opacity:.35; pointer-events:none; }
+.splash-locked .card { position:relative; }
+.splash-tier-notice { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:max-content; max-width:90%; text-align:center; z-index:2; color:var(--text); font-weight:700; padding:14px 18px; border-radius:12px; background:var(--surface2); }
+.badge-row-info { display:flex; align-items:center; gap:12px; min-width:0; }
+.badge-row-info .rank-art { position:static; transform:none; width:36px; height:36px; flex:none; }
+.badge-row-info .rank-art svg { width:36px; height:36px; }
+#badgeMessage:empty { display:none; }
+#removeBadge { margin:0 0 12px; }
+#badgeSettings { margin-top:12px; }
+#nameChangeCard, #bugReportCard { margin-top:12px; }
+.background-open { display:flex; align-items:center; gap:12px; min-height:30px;
+  cursor:pointer; list-style:none; color:var(--text); font-size:19px; font-weight:750; }
+.background-open::-webkit-details-marker { display:none; }
+.background-open::before { content:""; display:block; width:11px; height:13px; flex:none;
+  background:currentColor; clip-path:polygon(100% 0,100% 100%,0 50%);
+  transition:transform .2s ease; }
+.background-card[open] .background-open::before, #badgeSettings[open] .background-open::before { transform:rotate(-90deg); }
+.background-dropdown { margin-top:16px; padding:0 16px; border:1px solid var(--border);
+  border-radius:14px; background:#141a29; }
+.background-list { display:grid; grid-template-columns:1fr; gap:0; }
+.background-row { display:flex; align-items:center; justify-content:space-between; gap:12px;
+  min-height:68px; padding:12px 0; border-top:1px solid var(--border); font-weight:650; }
+.background-row:first-child { border-top:0; }
+.background-current,.background-row .shop-action { display:inline-flex; align-items:center; justify-content:center;
+  min-width:74px; min-height:36px; padding:7px 12px; border:1px solid var(--border);
+  border-radius:9px; font-size:13px; font-weight:700; }
+.background-current { background:#78e6be18; border-color:#78e6be55; color:var(--mint); }
+#backgroundMessage:empty { display:none; }
+#backgroundMessage:not(:empty) { padding:0 0 12px; }
+@media(prefers-reduced-motion:reduce) { .background-open::before { transition:none; } }
+.account-card { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+#loginForm label { margin-top:12px; }
+#loginMessage { min-height:18px; margin:10px 0; }
+.login-switch { width:100%; margin-top:12px; }
+.account-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.admin-card { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:12px; }
+.admin-stats { display:grid; gap:8px; margin:14px 0; }
+.admin-stat { display:flex; justify-content:space-between; padding:12px; border:1px solid var(--border);
+  border-radius:12px; background:var(--surface2); }
+#pointGrantOverlay { z-index:110; }
+.point-grant-options { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:16px 0; }
+.point-grant-options button { min-height:44px; font-weight:750; }
+.background-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:7px; }
+:root[data-theme="sunset"] body {
+  background:linear-gradient(#10132055,#10132077), url("./노을 배경.jpg") center center / cover no-repeat fixed;
+}
+:root[data-theme="ocean"] body {
+  background:linear-gradient(#10132055,#10132077), url("./바다 배경.jpg") center center / cover no-repeat fixed;
+}
+.rank-card { padding:14px; border:1px solid var(--border); border-radius:14px; background:var(--surface2);
+  display:grid; gap:9px; }
+.rank-card strong { color:var(--rank-color,#cbd5e1); }
+.rank-renew-label { display:flex; align-items:center; gap:9px; margin:12px 0; color:var(--text); }
+.rank-renew-label input { width:18px; height:18px; }
+#rankDialogMessage:empty { display:none; }
+.rank-entry { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; margin-top:20px; padding:17px; text-align:left; }
+.rank-entry span { color:var(--muted); font-size:13px; }
+.rank-carousel { display:flex; position:relative; overflow-x:auto; scroll-snap-type:x mandatory;
+  scrollbar-width:none; border-radius:24px; }
+.rank-carousel::-webkit-scrollbar { display:none; }
+.rank-carousel .rank-card { flex:0 0 100%; min-height:330px; scroll-snap-align:start; display:flex;
+  flex-direction:column; justify-content:flex-start; gap:8px; padding:26px; border:1px solid #ffffff40;
+  border-radius:24px; color:white; }
+.rank-card h2 { font-size:clamp(36px,8vw,64px); letter-spacing:-2px; line-height:1.12; margin:0; }
+.rank-price { font-size:14px; color:#ffffffd9; }
+.rank-card[data-rank="bronze"] { background:linear-gradient(145deg,#a86842,#68402c 60%,#35231e); }
+.rank-card[data-rank="silver"] { background:linear-gradient(145deg,#8798ad,#536477 60%,#293746); }
+.rank-card[data-rank="gold"] { background:linear-gradient(145deg,#b88b28,#805b18 60%,#44300c); }
+.rank-card[data-rank="diamond"] { background:linear-gradient(145deg,#2796be,#285d9b 60%,#192e55); }
+.rank-carousel-nav { display:flex; justify-content:center; align-items:center; gap:14px; margin:12px 0; color:var(--muted); }
+.rank-carousel-nav button { min-width:40px; font-size:20px; line-height:1; }
+.rank-footer { display:grid; gap:10px; margin-top:18px; }
+.rank-carousel { touch-action:pan-x pan-y; overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch; }
+.rank-carousel .rank-card { min-height:clamp(420px,70vh,720px); padding:clamp(22px,5vw,40px); }
+.rank-card-subscribe { margin-top:auto; width:100%; min-height:50px; padding:12px 18px;
+  border:1px solid #ffffff70; border-radius:14px; background:#ffffff25; color:white;
+  font-size:16px; font-weight:800; }
+.rank-card-subscribe:disabled { opacity:.6; cursor:default; }
+.rank-carousel.dragging { scroll-snap-type:none; cursor:grabbing; user-select:none; }
+.rank-carousel .rank-card h2 { text-align:center; margin:0; }
+.rank-carousel .rank-price { text-align:center; margin:0; }
+.rank-carousel .rank-card-subscribe { margin-top:auto; }
+.rank-carousel .rank-card[data-rank] {
+  background:linear-gradient(155deg,#42444d,#30323a 75%);
+  color:#f1f2f5;
+  border:4px solid var(--rank-color);
+  box-shadow:inset 0 0 24px color-mix(in srgb,var(--rank-color) 14%,transparent),
+    inset 0 1px 0 #ffffff35;
+}
+.rank-carousel .rank-card .rank-card-subscribe {
+  box-shadow:inset 0 0 12px color-mix(in srgb,var(--rank-color) 12%,transparent);
+}
+.rank-carousel .rank-card .rank-price { margin:auto 0 8px; text-align:center; color:#f1f2f5; font-weight:750; }
+.rank-carousel .rank-card .rank-card-subscribe { margin-top:0; background:#30323a;
+  border:2px solid var(--rank-color); color:#f1f2f5; }
+.rank-carousel { padding-top:32px; }
+.rank-carousel .rank-card[data-rank] { position:relative; }
+.rank-carousel .rank-card h2 { position:static; transform:none; margin:20px 0 0;
+  padding:0; background:transparent; color:#f1f2f5; text-align:center; line-height:1.2; }
+.rank-art { position:absolute; top:0; left:50%; transform:translate(-50%,-50%);
+  width:62px; height:62px; display:grid; place-items:center; border-radius:50%; background:#383a42;
+  filter:drop-shadow(0 3px 5px #0006); }
+.rank-art svg { width:56px; height:56px; overflow:visible; }
+.rank-benefits { display:grid; gap:10px; margin:auto 0; padding:18px 0; }
+.rank-benefit { display:flex; align-items:center; justify-content:center; gap:8px; padding:4px 0; color:inherit; font-size:14px; font-weight:700; }
+.rank-benefit .rank-art { position:static; transform:none; flex:none; width:32px; height:32px;
+  background:transparent; filter:none; --rank-color:inherit; }
+.rank-benefit .rank-art svg { width:32px; height:32px; }
+.rank-benefits + .rank-price { margin:0 0 8px; }
+.bug-text { min-height:130px; resize:vertical; margin:8px 0; }
+.bug-report-row { display:block; overflow-wrap:anywhere; white-space:pre-wrap; }
+#adminOverlay .purchase-dialog { max-height:85vh; overflow:auto; }
+.rank-benefit-badge { color:var(--rank-color); }
+.brand-display-name { font-size:.72em; font-weight:600; opacity:.8; overflow:hidden; text-overflow:ellipsis; max-width:32vw; white-space:nowrap; }
+html { overflow-anchor:none; scroll-behavior:auto; }
+#home, #menuPage, #shopPage { touch-action:pan-y pinch-zoom; }
+html, body { overflow-x:clip; }
+body.main-tab-gestures { touch-action:pan-y pinch-zoom; }
 </style>
 </head>
 
@@ -640,7 +766,7 @@ footer {
         <path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-14-2 18"/>
       </svg>
     </div>
-    HTML to APK
+    <span>HTML to APK</span><span id="brandDisplayName" class="brand-display-name" hidden></span>
   </div>
   <div class="point-chip" aria-label="프로젝트 포인트">
     <span class="point-symbol" aria-hidden="true">✦</span>
@@ -666,42 +792,15 @@ footer {
     </div>
   </div>
 
-  <button class="start" id="showChoices" type="button">
+  <button class="start" id="showChoices" type="button" aria-expanded="false" aria-controls="choosePage">
     ＋ 새 프로젝트 시작
   </button>
-
-</section>
-
-<section id="menuPage" hidden>
-  <div class="hero">
-    <div class="eyebrow">Project Menu</div>
-    <h1>프로젝트 메뉴</h1>
-    <p class="muted">새 APK를 만들거나 저장된 프로젝트를 관리하세요.</p>
-  </div>
-  <button class="start" id="menuStart" type="button">＋ 새 프로젝트 시작</button>
-  <section class="saved">
+<section class="saved">
     <h2>내 프로젝트</h2>
+    <p class="help" id="cloudNotice" role="status"></p>
     <div class="saved-list" id="savedList"></div>
   </section>
-</section>
 
-<section id="shopPage" hidden>
-  <button class="back" id="shopBack" type="button">← 처음으로</button>
-  <div class="hero">
-    <div class="eyebrow">Design Shop</div>
-    <h1>디자인 상점</h1>
-    <p class="muted">APK 빌드가 성공할 때마다 10P를 받아요.</p>
-  </div>
-  <div class="points-bar">
-    <span>보유 포인트 · <strong id="shopBalance">불러오는 중</strong></span>
-  </div>
-  <div class="shop-grid" id="shopItems"></div>
-  <div class="shop-color" id="customControls" hidden>
-    <label for="accentColor">내 색상</label>
-    <input type="color" id="accentColor" value="#6395ff">
-    <button class="shop-action" id="applyColor" type="button">색상 적용</button>
-  </div>
-  <p class="shop-message" id="shopMessage" role="status" aria-live="polite"></p>
 </section>
 
 <!-- 새 프로젝트 화면 -->
@@ -709,7 +808,7 @@ footer {
 <section id="choosePage" hidden>
 
   <button class="back" id="chooseBack" type="button">
-    ← 처음으로
+    ← 메인으로
   </button>
 
   <div class="project-window">
@@ -736,6 +835,75 @@ footer {
   </div>
 </section>
 
+
+  <section id="menuPage" hidden>
+  <div class="hero settings-hero"><div class="eyebrow">Settings</div><h1>설정</h1></div>
+    <div class="settings-card account-card">
+    <div><strong>계정</strong><p id="accountLabel" class="help">로그인 상태 확인 중</p><button class="shop-action" id="retryAccount" type="button" hidden>다시 확인</button><span id="equippedBadgeLabel" class="help" hidden></span>
+      </div>
+    <div class="account-actions"><button class="shop-action" id="openLogin" type="button">로그인</button><button class="shop-action" id="openSignup" type="button">회원가입</button></div>
+  </div>
+  <div class="settings-card admin-card" id="adminCard" hidden>
+    <div><strong>관리자 도구</strong><p class="help">회원, 프로젝트, 빌드 통계를 확인해요.</p></div>
+    <button class="shop-action" id="openAdmin" type="button">관리 화면</button>
+  </div>
+  <div class="settings-card account-card" id="nameChangeCard" hidden>
+    <div><strong>표시이름 변경</strong><p class="help">계정에 표시되는 이름을 바꿔요.</p></div>
+    <button class="shop-action" id="openNameChange" type="button">변경하기</button>
+  </div>
+  <div class="settings-card account-card" id="bugReportCard" hidden>
+    <div><strong>버그 제보</strong><p class="help">발견한 문제를 관리자에게 보낼 수 있어요.</p></div>
+    <button class="shop-action" id="openBugReport" type="button">제보하기</button>
+  </div>
+<details class="settings-card background-card">
+    <summary class="background-open">배경 설정</summary>
+    <div class="background-dropdown">
+      <div id="ownedBackgrounds" class="background-list" aria-label="보유한 배경"></div>
+      <p id="backgroundMessage" class="help" role="status" aria-live="polite"></p>
+    </div>
+  </details>
+  <details class="settings-card" id="badgeSettings" hidden>
+    <summary class="background-open">배지 달기</summary>
+    <div class="background-dropdown">
+      <div id="badgeList" class="background-list" aria-label="보유한 배지"></div>
+      <button class="shop-action" id="removeBadge" type="button" hidden>배지 해제</button>
+      <p id="badgeMessage" class="help" role="status"></p>
+    </div>
+  </details>
+</section>
+
+<section id="shopPage" hidden>
+  <div class="hero">
+    <div class="eyebrow">Design Shop</div>
+    <h1>디자인 상점</h1>
+    <p class="muted">APK 빌드가 성공할 때마다 10P를 받아요.</p>
+  </div>
+  <div class="points-bar">
+    <span>보유 포인트 · <strong id="shopBalance">불러오는 중</strong></span>
+  </div>
+  <div class="shop-grid" id="shopItems"></div>
+  <button class="shop-action rank-entry" id="openRankPage" type="button">
+    <strong>정기구독</strong><span>30일 랭크 선택 →</span>
+  </button>
+  <p class="shop-message" id="shopMessage" role="status" aria-live="polite"></p>
+</section>
+
+<section id="rankPage" hidden>
+  <button class="back" id="rankBack" type="button">← 상점으로</button>
+  <div class="hero"><div class="eyebrow">Subscription</div><h1>정기구독</h1>
+    <p class="muted">카드를 옆으로 넘겨 원하는 랭크를 선택하세요.</p></div>
+  <div class="rank-carousel" id="rankItems" aria-label="랭크 카드" tabindex="0"></div>
+  <div class="rank-carousel-nav">
+    <button class="shop-action" id="rankPrev" type="button" aria-label="이전 카드">‹</button>
+    <span id="rankPosition" aria-live="polite"></span>
+    <button class="shop-action" id="rankNext" type="button" aria-label="다음 카드">›</button>
+  </div>
+  <p id="rankStatus" class="help" role="status" aria-live="polite"></p>
+  <div class="rank-footer">
+
+    <button id="cancelRankRenewal" class="shop-action" type="button" hidden>구독 취소</button>
+  </div>
+</section>
 <!-- APK 제작 화면 -->
 
 <section id="builder" hidden>
@@ -753,10 +921,10 @@ footer {
   </div>
 
   <div class="grid">
-    <div>
+    <div id="builderStepOne">
 
       <section class="card">
-        <h2>웹 프로젝트</h2>
+        <h2>1단계 · 웹 프로젝트</h2>
         <p class="sub">HTML 파일 하나 또는 웹 프로젝트 ZIP을 선택하세요.</p>
 
         <div class="drop" id="drop">
@@ -784,8 +952,10 @@ footer {
         </p>
       </section>
 
+    </div>
+    <div id="builderStepApp" hidden>
       <section class="card">
-        <h2>앱 정보</h2>
+        <h2>2단계 · 앱 정보</h2>
         <p class="sub">APK에 사용할 이름과 설정을 입력하세요.</p>
 
         <div class="fields">
@@ -873,6 +1043,44 @@ footer {
 
     </div>
 
+    <div id="builderStepSplash" hidden>
+      <section class="card">
+        <h2>3단계 · 스플래시 설정</h2>
+        <p class="sub">앱을 켤 때 보여 줄 시작 화면을 설정해요.</p>
+        <p id="splashTierNotice" class="splash-tier-notice" hidden>브론즈 티어 이상만 체험 가능합니다!</p>
+        <fieldset id="splashFields" class="fields splash-fields">
+          <div class="full">
+            <label><input id="splashEnabled" type="checkbox" checked> 시작 화면 사용</label>
+          </div>
+          <div class="full">
+            <label for="splashColor">배경색</label>
+            <input id="splashColor" class="input" type="color" value="#151b2b">
+          </div>
+          <div class="full">
+            <label for="splashImage">로고 이미지</label>
+            <input id="splashImage" class="input" type="file" accept="image/png,image/jpeg,image/webp">
+            <p class="help">선택하지 않으면 앱 아이콘을 사용해요. 최대 5MB</p>
+          </div>
+          <div class="full">
+            <label for="splashDuration">표시 시간</label>
+            <select id="splashDuration" class="input">
+              <option value="0">0초</option>
+              <option value="1000">1초</option>
+              <option value="2000" selected>2초</option>
+              <option value="3000">3초</option>
+            </select>
+          </div>
+          <div class="full">
+            <label>시작 화면 미리보기</label>
+            <div id="splashPreview" style="height:220px;border-radius:16px;display:grid;place-items:center;overflow:hidden;background:#151b2b">
+              <img id="splashPreviewImage" alt="시작 화면 로고" hidden style="width:88px;height:88px;object-fit:contain">
+              <span id="splashPreviewText" style="color:white">앱 아이콘</span>
+            </div>
+          </div>
+        </fieldset>
+      </section>
+    </div>
+
     <aside class="card">
       <h2>빌드 미리보기</h2>
       <p class="sub">현재 앱 설정을 확인하세요.</p>
@@ -882,7 +1090,10 @@ footer {
         <span id="summaryPackage">com.example.mywebapp</span>
       </div>
 
-      <button class="build" id="buildButton" type="button">
+      <button class="build" id="builderNext" type="button">다음 · 앱 정보 →</button>
+      <button class="build" id="builderNextApp" type="button" hidden>다음 · 스플래시 설정 →</button>
+      <button class="shop-action" id="builderPrev" type="button" hidden>← 이전 단계</button>
+      <button class="build" id="buildButton" type="button" hidden>
         APK 만들기
       </button>
 
@@ -903,7 +1114,7 @@ footer {
 <nav class="bottom-nav" aria-label="하단 메뉴">
   <button type="button" data-route="menu">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
-    <span>메뉴</span>
+    <span>설정</span>
   </button>
   <button type="button" data-route="shop">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l2-6h14l2 6M4 10v11h16V10M9 21v-7h6v7M3 9c0 4 6 4 6 0 0 4 6 4 6 0 0 4 6 4 6 0"/></svg>
@@ -915,6 +1126,89 @@ footer {
   </button>
 </nav>
 
+<div id="pointGrantOverlay" class="purchase-overlay" hidden>
+  <div class="purchase-dialog" role="dialog" aria-modal="true" aria-labelledby="pointGrantTitle">
+    <div class="eyebrow">Admin</div>
+    <h2 id="pointGrantTitle">포인트 추가</h2>
+    <p>관리자 계정에 추가할 포인트를 선택하세요.</p>
+    <div class="point-grant-options">
+      <button class="shop-action" data-grant="10" type="button">10P</button>
+      <button class="shop-action" data-grant="100" type="button">100P</button>
+      <button class="shop-action" data-grant="1000" type="button">1000P</button>
+    </div>
+    <p id="pointGrantMessage" class="help" role="status" aria-live="polite"></p>
+    <button class="purchase-cancel" id="closePointGrant" type="button">닫기</button>
+  </div>
+</div>
+<div id="bugOverlay" class="purchase-overlay" hidden>
+  <div class="purchase-dialog" role="dialog" aria-modal="true" aria-labelledby="bugTitle">
+    <h2 id="bugTitle">버그 제보</h2>
+    <p>문제가 발생한 상황을 적어 주세요.</p>
+    <form id="bugForm">
+      <label for="bugText">제보 내용</label>
+      <textarea class="input bug-text" id="bugText" minlength="10" maxlength="2000" required></textarea>
+      <p class="help" id="bugMessage" role="status" aria-live="polite"></p>
+      <div class="purchase-actions">
+        <button class="purchase-cancel" id="closeBugReport" type="button">닫기</button>
+        <button class="purchase-confirm" id="sendBugReport" type="submit">보내기</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div id="adminOverlay" class="purchase-overlay" hidden>
+  <div class="purchase-dialog" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <div class="eyebrow">Admin</div>
+    <h2 id="adminTitle">관리자 화면</h2>
+    <p>서비스 현황을 확인할 수 있어요.</p>
+    <div class="admin-stats" id="adminStats"></div>
+    <button class="shop-action" id="openPointGrant" type="button">포인트 추가</button>
+    <button class="shop-action" id="loadBugReports" type="button">버그 제보 보기</button>
+    <div id="adminBugReports" class="admin-stats"></div>
+    <p class="help" id="adminMessage" role="status" aria-live="polite"></p>
+    <div class="purchase-actions">
+      <button class="purchase-cancel" id="closeAdmin" type="button">닫기</button>
+      <button class="purchase-confirm" id="refreshAdmin" type="button">새로고침</button>
+    </div>
+  </div>
+</div>
+<div id="loginOverlay" class="purchase-overlay" hidden>
+  <div class="purchase-dialog" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="eyebrow">Account</div>
+    <h2 id="loginTitle">로그인</h2>
+    <p id="loginDescription">이메일과 비밀번호로 계정에 로그인하세요.</p>
+    <form id="loginForm">
+      <div id="displayNameField" hidden>
+        <label for="displayName">표시이름</label>
+        <input class="input" id="displayName" type="text" autocomplete="nickname" maxlength="32" placeholder="다른 곳에 표시할 이름">
+      </div>
+      <label for="loginEmail">이메일</label>
+      <input class="input" id="loginEmail" type="email" autocomplete="email" required>
+      <label for="loginPassword">비밀번호</label>
+      <input class="input" id="loginPassword" type="password" autocomplete="current-password" minlength="6" required>
+      <p id="loginMessage" class="help" role="status" aria-live="polite"></p>
+      <div class="purchase-actions">
+        <button class="purchase-cancel" id="closeLogin" type="button">닫기</button>
+        <button class="purchase-confirm" id="submitLogin" type="submit">로그인</button>
+      </div>
+    </form>
+    <button class="shop-action login-switch" id="switchLogin" type="button">계정 만들기</button>
+  </div>
+</div>
+<div id="rankOverlay" class="purchase-overlay" hidden>
+  <div class="purchase-dialog" role="dialog" aria-modal="true" aria-labelledby="rankDialogTitle">
+    <div class="eyebrow">Rank</div>
+    <h2 id="rankDialogTitle">랭크 구독</h2>
+    <p id="rankDialogDetail"></p>
+    <label id="rankRenewLabel" class="rank-renew-label">
+      <input id="rankAutoRenew" type="checkbox" checked> 30일마다 포인트 자동 갱신
+    </label>
+    <p id="rankDialogMessage" class="help" role="status" aria-live="polite"></p>
+    <div class="purchase-actions">
+      <button id="rankDialogClose" class="purchase-cancel" type="button">취소</button>
+      <button id="rankDialogConfirm" class="purchase-confirm" type="button">구독하기</button>
+    </div>
+  </div>
+</div>
 <div id="purchaseOverlay" class="purchase-overlay" hidden>
   <div class="purchase-dialog" role="dialog" aria-modal="true" aria-labelledby="purchaseTitle" aria-describedby="purchaseDetail">
     <div class="eyebrow">Design Shop</div>
@@ -926,7 +1220,28 @@ footer {
     </div>
   </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<div id="deleteOverlay" class="purchase-overlay" hidden>
+  <div class="purchase-dialog" role="dialog" aria-modal="true" aria-labelledby="deleteTitle" aria-describedby="deleteDetail">
+    <div class="eyebrow" style="color:var(--danger)">프로젝트 관리</div>
+    <h2 id="deleteTitle">프로젝트를 삭제할까요?</h2>
+    <p id="deleteDetail"></p>
+    <div class="purchase-actions">
+      <button class="purchase-cancel" id="deleteCancel" type="button">취소</button>
+      <button class="purchase-confirm" id="deleteConfirm" type="button" style="background:#b94355">목록 삭제</button>
+    </div>
+  </div>
+</div>
+<dialog id="nameChangeDialog" class="purchase-dialog">
+  <form id="nameChangeForm">
+    <h2>표시이름 변경</h2>
+    <label for="newDisplayName">새 표시이름</label>
+    <input id="newDisplayName" class="input" maxlength="32" required autocomplete="nickname">
+    <p id="nameChangeMessage" class="help" role="status"></p>
+    <button class="shop-action" id="cancelNameChange" type="button">닫기</button>
+    <button class="shop-action" id="saveNameChange" type="submit">저장</button>
+  </form>
+</dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="document.getElementById('accountLabel').textContent='로그인 연결을 불러오지 못했어요.';document.getElementById('retryAccount').hidden=false;document.getElementById('retryAccount').onclick=()=>location.reload()"></script>
 
 <script>
 const SUPABASE_URL =
@@ -949,20 +1264,56 @@ let iconUrl = null;
 let returnToChoices = false;
 let building = false;
 
-function readProjects() {
+let cloudUserId = null;
+let cloudProjects = [];
+let cloudReady = false;
+
+function readLocalProjects() {
   try {
-    const projects = JSON.parse(
-      localStorage.getItem(KEY) || "[]"
-    );
+    const projects = JSON.parse(localStorage.getItem(KEY) || "[]");
     return Array.isArray(projects) ? projects : [];
-  } catch {
-    return [];
+  } catch { return []; }
+}
+function readProjects() {
+  return cloudUserId ? cloudProjects : readLocalProjects();
+}
+function writeProjects(projects) {
+  if (cloudUserId) cloudProjects = projects;
+  else localStorage.setItem(KEY, JSON.stringify(projects));
+}
+async function syncCloudProjects(user) {
+  const id = user && !user.is_anonymous ? user.id : null;
+  if (id !== cloudUserId) {
+    cloudUserId = id;
+    cloudProjects = [];
+    cloudReady = false;
+    renderProjects();
   }
+  if (!id) { $("cloudNotice").textContent = "로그인하면 프로젝트를 다른 기기와 함께 사용할 수 있어요."; return; }
+  const { data, error } = await client.from("html_to_apk_projects")
+    .select("project_data").eq("user_id", id).order("updated_at", { ascending:false });
+  if (id !== cloudUserId) return;
+  if (error) {
+    cloudReady = false;
+    $("cloudNotice").textContent = "클라우드 목록을 불러오지 못했어요. Supabase SQL 설정을 확인하세요.";
+    return;
+  }
+  cloudProjects = data.map(row => row.project_data);
+  cloudReady = true;
+  $("cloudNotice").textContent = "Supabase에 저장된 프로젝트예요.";
+  renderProjects();
 }
 
-function writeProjects(projects) {
-  localStorage.setItem(KEY, JSON.stringify(projects));
+async function storeCloudProject(record) {
+  const id = cloudUserId;
+  if (!id || !cloudReady) throw new Error("클라우드 목록을 먼저 불러와 주세요.");
+  const { error } = await client.from("html_to_apk_projects").upsert({
+    user_id:id, project_id:record.id, project_data:record, updated_at:new Date().toISOString()
+  }, { onConflict:"user_id,project_id" });
+  if (error) throw error;
+  if (id !== cloudUserId) throw new Error("로그인 계정이 변경됐어요.");
 }
+
 
 function status(message, error = false) {
   const element = $("status");
@@ -971,6 +1322,41 @@ function status(message, error = false) {
   element.textContent = message;
 }
 
+function confirmProjectDelete(name) {
+  return new Promise(resolve => {
+    const overlay = $("deleteOverlay");
+    const previous = document.activeElement;
+    $("deleteDetail").textContent = "“" + name + "” 프로젝트를 목록에서 삭제해요. 이 작업은 되돌릴 수 없어요.";
+    overlay.hidden = false;
+
+    function finish(answer) {
+      overlay.hidden = true;
+      $("deleteCancel").onclick = null;
+      $("deleteConfirm").onclick = null;
+      overlay.onclick = null;
+      document.removeEventListener("keydown", onKeydown);
+      if (previous?.isConnected) previous.focus();
+      resolve(answer);
+    }
+
+    function onKeydown(event) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        finish(false);
+      } else if (event.key === "Tab") {
+        event.preventDefault();
+        const next = document.activeElement === $("deleteCancel") ? $("deleteConfirm") : $("deleteCancel");
+        next.focus();
+      }
+    }
+
+    $("deleteCancel").onclick = () => finish(false);
+    $("deleteConfirm").onclick = () => finish(true);
+    overlay.onclick = event => { if (event.target === overlay) finish(false); };
+    document.addEventListener("keydown", onKeydown);
+    $("deleteCancel").focus();
+  });
+}
 function renderProjects() {
   const list = $("savedList");
   list.replaceChildren();
@@ -1012,12 +1398,19 @@ function renderProjects() {
     remove.type = "button";
     remove.textContent = "목록 삭제";
 
-    remove.onclick = () => {
-      if (confirm("프로젝트 목록에서 삭제할까요?")) {
-        writeProjects(
-          readProjects().filter(item => item.id !== project.id)
-        );
-        renderProjects();
+    remove.onclick = async () => {
+      if (await confirmProjectDelete(project.projectName || project.appName || "프로젝트")) {
+        try {
+          if (cloudUserId) {
+            const { error } = await client.from("html_to_apk_projects").delete()
+              .eq("user_id", cloudUserId).eq("project_id", project.id);
+            if (error) throw error;
+          }
+          writeProjects(readProjects().filter(item => item.id !== project.id));
+          renderProjects();
+        } catch (error) {
+          $("cloudNotice").textContent = "삭제 실패: " + (error.message || "연결을 확인하세요.");
+        }
       }
     };
 
@@ -1047,8 +1440,80 @@ function updateSummary() {
     $("packageName").value || "패키지명";
 }
 
+let splashPreviewUrl = null;
+let builderStep = 1;
+function setBuilderStep(step) {
+  builderStep = step;
+  updateSplashAccess();
+  $("builderStepOne").hidden = step !== 1;
+  $("builderStepApp").hidden = step !== 2;
+  $("builderStepSplash").hidden = step !== 3;
+  $("builderNext").hidden = step !== 1;
+  $("builderNextApp").hidden = step !== 2;
+  $("builderPrev").hidden = step === 1;
+  $("buildButton").hidden = step !== 3;
+  $("status").hidden = true;
+}
+function canUseSplash() {
+  return Boolean(rankUserId && rankState?.active &&
+    ["bronze","silver","gold","diamond"].includes(rankState.rank_code) &&
+    Date.parse(rankState.expires_at) > Date.now());
+}
+function updateSplashAccess() {
+  const allowed = canUseSplash();
+  $("splashFields").disabled = !allowed;
+  $("builderStepSplash").classList.toggle("splash-locked",!allowed);
+  $("splashTierNotice").hidden = allowed;
+}
+function updateSplashPreview() {
+  $("splashPreview").style.background = $("splashColor").value;
+  const image = $("splashImage").files[0] || $("iconFile").files[0];
+  if (splashPreviewUrl) URL.revokeObjectURL(splashPreviewUrl);
+  splashPreviewUrl = image ? URL.createObjectURL(image) : null;
+  $("splashPreviewImage").hidden = !splashPreviewUrl;
+  $("splashPreviewText").hidden = Boolean(splashPreviewUrl);
+  if (splashPreviewUrl) $("splashPreviewImage").src = splashPreviewUrl;
+  else $("splashPreviewImage").removeAttribute("src");
+  $("splashPreview").style.opacity = $("splashEnabled").checked ? "1" : ".4";
+}
+function resetSplash(settings = {}) {
+  settings = settings || {};
+  $("splashEnabled").checked = settings.enabled !== false;
+  $("splashColor").value = /^#[0-9a-f]{6}$/i.test(settings.color || "") ? settings.color : "#151b2b";
+  $("splashDuration").value = ["0","1000","2000","3000"].includes(String(settings.duration)) ? String(settings.duration) : "2000";
+  $("splashImage").value = "";
+  updateSplashPreview();
+}
+$("builderNext").onclick = () => {
+  const file = $("projectFile").files[0];
+  if (!file || !/\.(html?|zip)$/i.test(file.name) || !file.size || file.size > 52428800) {
+    status("50MB 이하의 HTML 또는 ZIP 파일을 선택하세요.",true); return;
+  }
+  setBuilderStep(2);
+};
+$("builderNextApp").onclick = () => {
+  if (!$("appName").value.trim() || !$("versionName").value.trim() ||
+      !/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test($("packageName").value.trim()) ||
+      !$("versionCode").checkValidity() || ($("projectNameField").hidden === false && !$("projectName").value.trim())) {
+    status("2단계 앱 정보를 확인하세요.",true); return;
+  }
+  setBuilderStep(3);
+  updateSplashPreview();
+};
+$("builderPrev").onclick = () => setBuilderStep(Math.max(1,builderStep - 1));
+for (const id of ["splashEnabled","splashColor","splashDuration","splashImage"]) {
+  $(id).addEventListener("change",() => {
+    const image = $("splashImage").files[0];
+    if (image && (image.size > 5242880 || !["image/png","image/jpeg","image/webp"].includes(image.type))) {
+      $("splashImage").value = "";
+      status("로고는 5MB 이하 PNG, JPG, WEBP만 가능해요.",true);
+    }
+    updateSplashPreview();
+  });
+}
+
 function displayBuilder(selectedMode, project = null) {
-  returnToChoices = !$("choosePage").hidden;
+  returnToChoices = lastScreenRoute === "new";
   $("choosePage").hidden = true;
 
   mode = selectedMode;
@@ -1089,6 +1554,8 @@ function displayBuilder(selectedMode, project = null) {
   $("status").hidden = true;
 
   clearIcon();
+  resetSplash(project?.splashSettings);
+  setBuilderStep(1);
 
   $("buildButton").textContent =
     mode === "project"
@@ -1107,7 +1574,7 @@ function navigate(route) {
   if (building) return;
 
   if (location.hash === "#" + route) {
-    renderRoute();
+    return;
   } else {
     location.hash = route;
   }
@@ -1123,16 +1590,19 @@ function showBuilder(selectedMode, project = null) {
 
 let lastScreenRoute = null;
 let screenAnimation = null;
+const tabScrollPositions = new Map();
 const tabOrder = ["menu", "shop", "home"];
 
 function screenTab(route) {
-  if (route === "home" || route === "shop" || route === "menu") return route;
-  return "menu";
+  if (route === "rank") return "shop";
+  if (route === "shop" || route === "menu") return route;
+  return "home";
 }
 
 function screenDepth(route) {
   if (["home", "shop", "menu"].includes(route)) return 0;
-  if (route === "new") return 1;
+  if (route === "rank") return 1;
+  if (route === "new") return 0;
   return 2;
 }
 
@@ -1143,10 +1613,11 @@ function slideScreen(route) {
     screenAnimation.cancel();
     screenAnimation = null;
   }
+
   if (previous === null || previous === route ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-  const ids = ["home", "menuPage", "shopPage", "choosePage", "builder"];
+  const ids = ["home", "menuPage", "shopPage", "rankPage", "choosePage", "builder"];
   const page = ids.map(id => $(id)).find(el => !el.hidden);
   if (!page || !page.animate) return;
 
@@ -1160,13 +1631,16 @@ function slideScreen(route) {
   }
 
   screenAnimation = page.animate([
-    { transform: "translateX(" + (direction * 32) + "px)", opacity: 0 },
+    { transform: "translateX(" + (direction * 18) + "px)", opacity: 0 },
     { transform: "translateX(0)", opacity: 1 }
-  ], { duration: 320, easing: "cubic-bezier(.22,.8,.24,1)" });
+  ], { duration: 240, easing: "cubic-bezier(.22,.8,.24,1)" });
 }
 
 function renderRoute() {
-  const route = location.hash.slice(1) || "home";
+const route = location.hash.slice(1) || "home";
+  const mainTabs = ["home","menu","shop"];
+  document.body.classList.toggle("main-tab-gestures",mainTabs.includes(route));
+  if (mainTabs.includes(lastScreenRoute)) tabScrollPositions.set(lastScreenRoute, window.scrollY);
   const page = $("choosePage");
   const panel = page.querySelector(".project-window");
 
@@ -1176,9 +1650,10 @@ function renderRoute() {
   page.hidden = true;
   $("builder").hidden = true;
   $("shopPage").hidden = true;
+  $("rankPage").hidden = true;
   $("menuPage").hidden = true;
-  const activeTab = route === "shop" ? "shop" :
-    route === "home" ? "home" : "menu";
+  $("showChoices").setAttribute("aria-expanded", String(route === "new"));
+  const activeTab = screenTab(route);
   document.querySelectorAll("[data-route]").forEach(button => {
     const active = button.dataset.route === activeTab;
     button.classList.toggle("active", active);
@@ -1188,14 +1663,20 @@ function renderRoute() {
 
   if (route === "menu") {
     $("menuPage").hidden = false;
+    renderBackgrounds();
+    void refreshPoints();
     renderProjects();
   } else if (route === "shop") {
     $("shopPage").hidden = false;
     void refreshPoints();
+  } else if (route === "rank") {
+    $("rankPage").hidden = false;
+    renderRankShop();
+    void refreshRank();
   } else if (route === "new") {
     page.hidden = false;
 
-    window.scrollTo(0, 0);
+
 
     // 초기 상태를 반영한 다음 열림 효과 시작
     void panel.offsetWidth;
@@ -1226,16 +1707,15 @@ function renderRoute() {
     renderProjects();
   }
 
-  window.scrollTo(0, 0);
+  const top = mainTabs.includes(route) ? (tabScrollPositions.get(route) || 0) : 0;
+  window.scrollTo({top,left:0,behavior:"instant"});
   slideScreen(route);
 }
 
-$("menuStart").onclick = () => navigate("new");
 document.querySelectorAll("[data-route]").forEach(button => {
   button.onclick = () => navigate(button.dataset.route);
 });
-$("shopBack").onclick = () => navigate("home");
-$("showChoices").onclick = () => navigate("new");
+$("showChoices").onclick = () => navigate(location.hash === "#new" ? "home" : "new");
 $("chooseBack").onclick = () => navigate("home");
 
 $("quickStart").onclick = () => showBuilder("quick");
@@ -1245,6 +1725,7 @@ $("backHome").onclick = () => {
   navigate(returnToChoices ? "new" : "home");
 };
 
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 window.addEventListener("hashchange", renderRoute);
 
 // 메인 탭에서 가로로 넘기면 옆 탭으로 이동합니다.
@@ -1258,9 +1739,19 @@ document.addEventListener("touchstart", event => {
     return;
   }
   const touch = event.touches[0];
-  swipeStart = { x:touch.clientX, y:touch.clientY, route };
+  swipeStart = { x:touch.clientX, y:touch.clientY, route, axis:null };
 }, { passive:true });
 
+document.addEventListener("touchmove", event => {
+  if (!swipeStart || !event.touches.length) return;
+  const touch = event.touches[0];
+  const dx = Math.abs(touch.clientX - swipeStart.x);
+  const dy = Math.abs(touch.clientY - swipeStart.y);
+  if (!swipeStart.axis && Math.max(dx,dy) > 8) {
+    swipeStart.axis = dx > dy * 1.3 ? "x" : "y";
+  }
+  if (swipeStart.axis === "x" && event.cancelable) event.preventDefault();
+}, { passive:false });
 document.addEventListener("touchend", event => {
   if (!swipeStart || !event.changedTouches.length) return;
   const start = swipeStart;
@@ -1268,7 +1759,7 @@ document.addEventListener("touchend", event => {
   const touch = event.changedTouches[0];
   const dx = touch.clientX - start.x;
   const dy = touch.clientY - start.y;
-  if (building || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  if (start.axis !== "x" || building || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
   if ((location.hash.slice(1) || "home") !== start.route) return;
   const next = tabOrder.indexOf(start.route) + (dx < 0 ? 1 : -1);
   if (next >= 0 && next < tabOrder.length) navigate(tabOrder[next]);
@@ -1334,11 +1825,13 @@ $("clearIcon").onclick = clearIcon;
 $("appName").oninput = updateSummary;
 $("packageName").oninput = updateSummary;
 
-function saveProject(record) {
+async function saveProject(record) {
   const projects = readProjects();
 
   record.id = record.id ||
     Date.now().toString(36) + Math.random().toString(36).slice(2);
+
+  if (cloudUserId) await storeCloudProject(record);
 
   const index = projects.findIndex(
     project => project.id === record.id
@@ -1439,6 +1932,7 @@ $("buildButton").onclick = async () => {
     packageName,
     versionName,
     versionCode,
+    splashSettings: { enabled:canUseSplash() && $("splashEnabled").checked, color:$("splashColor").value, duration:Number($("splashDuration").value) },
     lastFileName: file.name,
     updatedAt: new Date().toISOString()
   };
@@ -1461,6 +1955,9 @@ $("buildButton").onclick = async () => {
     form.append("versionCode", String(versionCode));
 
     if (icon) form.append("iconFile", icon);
+    form.append("splashSettings", JSON.stringify(record.splashSettings));
+    const splashImage = $("splashImage").files[0];
+    if (record.splashSettings.enabled && splashImage) form.append("splashFile", splashImage);
 
     const headers = {
       apikey: SUPABASE_PUBLISHABLE_KEY,
@@ -1504,7 +2001,7 @@ $("buildButton").onclick = async () => {
       if (state.status === "completed" && state.download_url) {
         void refreshPoints();
         if (mode === "project") {
-          saveProject(record);
+          await saveProject(record);
 
           $("packageName").value = packageName;
           $("packageName").readOnly = true;
@@ -1564,11 +2061,48 @@ function ensureSession() {
   return sessionPromise;
 }
 
+function renderBackgrounds() {
+  const list = $("ownedBackgrounds");
+  list.replaceChildren();
+  if (!pointsState) {
+    list.textContent = "보유한 배경을 불러오는 중이에요.";
+    return;
+  }
+  shopProducts.filter(product => product.id === "default" || pointsState.unlocks.includes(product.id))
+    .forEach(product => {
+      const selected = pointsState.theme === product.id;
+      const row = document.createElement("div");
+      row.className = "background-row";
+      const name = document.createElement("span");
+      name.textContent = product.name;
+      const action = document.createElement(selected ? "span" : "button");
+      action.className = selected ? "background-current" : "shop-action";
+      action.textContent = selected ? "유지중" : "바꾸기";
+      if (!selected) {
+        action.type = "button";
+        action.disabled = shopBusy;
+        action.onclick = () => selectBackground(product.id);
+      }
+      const actions = document.createElement("div");
+      actions.className = "background-actions";
+      actions.append(action);
+      row.append(name, actions);
+      list.append(row);
+    });
+}
+async function selectBackground(id) {
+  if (shopBusy) return;
+  $("backgroundMessage").textContent = "배경을 적용하는 중이에요.";
+  await shopAction(id, true);
+  renderBackgrounds();
+  $("backgroundMessage").textContent = pointsState?.theme === id
+    ? ""
+    : ($("shopMessage").textContent || "배경을 적용하지 못했어요.");
+}
 const shopProducts = [
   { id:"default", name:"기본 디자인", price:0, colors:"#477eff,#7869ee" },
   { id:"sunset", name:"노을 디자인", price:30, colors:"#e8678c,#e99845" },
-  { id:"ocean", name:"바다 디자인", price:50, colors:"#087f9d,#29ae94" },
-  { id:"custom_color", name:"내 색상 설정", price:80, colors:"#6395ff,#a58aff" }
+  { id:"ocean", name:"바다 디자인", price:50, colors:"#087f9d,#29ae94" }
 ];
 let pointsState = null;
 let shopBusy = false;
@@ -1576,18 +2110,11 @@ let shopBusy = false;
 function applyPointsState(data) {
   pointsState = data;
   const root = document.documentElement;
-  root.dataset.theme = data.theme;
-  root.style.removeProperty("--accent-start");
-  root.style.removeProperty("--accent-end");
-  if (data.theme === "custom_color" && /^#[0-9a-f]{6}$/i.test(data.accent)) {
-    root.style.setProperty("--accent-start", data.accent);
-    root.style.setProperty("--accent-end", "#7869ee");
-  }
+  root.dataset.theme = ["default", "sunset", "ocean"].includes(data.theme) ? data.theme : "default";
   $("pointBalance").textContent = data.balance + "P";
   $("shopBalance").textContent = data.balance + "P";
-  $("customControls").hidden = !data.unlocks.includes("custom_color");
-  $("accentColor").value = data.accent || "#6395ff";
   renderShop();
+  renderBackgrounds();
 }
 
 function renderShop() {
@@ -1602,6 +2129,14 @@ function renderShop() {
     const swatch = document.createElement("div");
     swatch.className = "shop-swatch";
     swatch.style.background = "linear-gradient(120deg," + product.colors + ")";
+    if (product.id === "sunset") {
+      swatch.style.background = 'url("./노을 배경.jpg") center / cover no-repeat';
+      swatch.style.height = "110px";
+    }
+    if (product.id === "ocean") {
+      swatch.style.background = 'url("./바다 배경.jpg") center / cover no-repeat';
+      swatch.style.height = "110px";
+    }
     const title = document.createElement("h2");
     title.textContent = product.name;
     const detail = document.createElement("p");
@@ -1609,8 +2144,8 @@ function renderShop() {
     const action = document.createElement("button");
     action.className = "shop-action";
     action.type = "button";
-    action.disabled = shopBusy || equipped;
-    action.textContent = equipped ? "사용 중" : owned ? "적용하기" : "구매하기";
+    action.disabled = shopBusy || owned;
+    action.textContent = product.id === "default" ? "기본 제공" : owned ? "구매함" : "구매하기";
     action.onclick = () => shopAction(product.id, owned);
     card.append(swatch, title, detail, action);
     list.append(card);
@@ -1667,11 +2202,11 @@ function confirmPurchase(product) {
   });
 }
 
-async function shopAction(id, owned, color = null) {
+async function shopAction(id, owned) {
   if (shopBusy) return;
   shopBusy = true;
   renderShop();
-  $("applyColor").disabled = true;
+  renderBackgrounds();
   $("shopMessage").textContent = "처리 중이에요.";
   try {
     if (!owned) {
@@ -1681,25 +2216,731 @@ async function shopAction(id, owned, color = null) {
         return;
       }
       applyPointsState(await pointsRpc("project_points_buy", { p_item:id }));
-      $("shopMessage").textContent = "구매했어요. 적용하기를 눌러 주세요.";
+      $("shopMessage").textContent = "구매했어요. 설정에서 배경을 선택해 주세요.";
     } else {
-      const accent = id === "custom_color" ? (color || $("accentColor").value) : null;
-      applyPointsState(await pointsRpc("project_points_equip", { p_theme:id, p_accent:accent }));
+      applyPointsState(await pointsRpc("project_points_equip", { p_theme:id, p_accent:null }));
       $("shopMessage").textContent = "디자인을 적용했어요.";
     }
   } catch (error) {
     $("shopMessage").textContent = "처리 실패: " + (error.message || "연결을 확인해 주세요.");
   } finally {
     shopBusy = false;
-    $("applyColor").disabled = false;
     renderShop();
+    renderBackgrounds();
   }
 }
-$("applyColor").onclick = () => shopAction("custom_color", true, $("accentColor").value);
 
+let grantBusy = false;
+function closePointGrant() {
+  if (grantBusy) return;
+  $("pointGrantOverlay").hidden = true;
+  $("openPointGrant").focus();
+}
+$("openPointGrant").onclick = () => {
+  $("pointGrantMessage").textContent = "";
+  $("pointGrantOverlay").hidden = false;
+  $("closePointGrant").focus();
+};
+$("closePointGrant").onclick = closePointGrant;
+$("pointGrantOverlay").onclick = event => {
+  if (event.target === $("pointGrantOverlay")) closePointGrant();
+};
+document.querySelectorAll("[data-grant]").forEach(button => {
+  button.onclick = async () => {
+    if (grantBusy) return;
+    grantBusy = true;
+    const buttons = document.querySelectorAll("[data-grant], #closePointGrant");
+    buttons.forEach(item => item.disabled = true);
+    $("pointGrantMessage").textContent = "추가하는 중이에요.";
+    try {
+      const amount = Number(button.dataset.grant);
+      const { data, error } = await client.rpc("html_to_apk_admin_add_points", { p_amount:amount });
+      if (error) throw error;
+      $("pointGrantMessage").textContent = amount + "P를 추가했어요. 현재 잔액 " + data + "P";
+      void refreshPoints();
+    } catch {
+      $("pointGrantMessage").textContent = "추가하지 못했어요. 관리자 권한과 SQL 설정을 확인하세요.";
+    } finally {
+      grantBusy = false;
+      buttons.forEach(item => item.disabled = false);
+    }
+  };
+});
+let adminFocus = null;
+async function loadAdminStats() {
+  $("adminMessage").textContent = "불러오는 중이에요.";
+  $("adminStats").replaceChildren();
+  $("refreshAdmin").disabled = true;
+  try {
+    const { data, error } = await client.rpc("html_to_apk_admin_stats");
+    if (error) throw error;
+    [["회원",data.members],["프로젝트",data.projects],["빌드",data.builds]].forEach(([label,count]) => {
+      const row = document.createElement("div");
+      row.className = "admin-stat";
+      const title = document.createElement("span");
+      title.textContent = label;
+      const value = document.createElement("strong");
+      value.textContent = Number(count).toLocaleString("ko-KR");
+      row.append(title,value);
+      $("adminStats").append(row);
+    });
+    $("adminMessage").textContent = "";
+  } catch {
+    $("adminMessage").textContent = "통계를 불러오지 못했어요. 관리자 SQL과 로그인 권한을 확인하세요.";
+  } finally { $("refreshAdmin").disabled = false; }
+}
+function closeAdminDialog() {
+  $("pointGrantOverlay").hidden = true;
+  $("adminOverlay").hidden = true;
+  document.removeEventListener("keydown", adminKeys);
+  if (adminFocus?.isConnected) adminFocus.focus();
+}
+function adminKeys(event) {
+  if (!$("pointGrantOverlay").hidden) { if (event.key === "Escape") { event.preventDefault(); closePointGrant(); } return; }
+  if (event.key === "Escape") { event.preventDefault(); closeAdminDialog(); }
+}
+$("openAdmin").onclick = () => {
+  adminFocus = document.activeElement;
+  $("adminOverlay").hidden = false;
+  document.addEventListener("keydown",adminKeys);
+  $("closeAdmin").focus();
+  void loadAdminStats();
+};
+$("closeAdmin").onclick = closeAdminDialog;
+$("refreshAdmin").onclick = () => void loadAdminStats();
+$("adminOverlay").onclick = event => {
+  if (event.target === $("adminOverlay")) closeAdminDialog();
+};
+const rankProducts = [
+  { code:"bronze", name:"브론즈", price:100, color:"#d69a69" },
+  { code:"silver", name:"실버", price:300, color:"#cbd5e1" },
+  { code:"gold", name:"골드", price:500, color:"#f6cc63" },
+  { code:"diamond", name:"다이아", price:1000, color:"#78ddff" }
+];
+function openShopPreview() {
+  if (!(rankState?.active && ["gold","diamond"].includes(rankState.rank_code) && Date.parse(rankState.expires_at) > Date.now())) return;
+  const dialog = $("shopPreviewDialog");
+  let index = 0;
+  const products = [ {name:"기본 디자인",colors:"#477eff,#7869ee"}, {name:"노을 디자인",image:"./노을 배경.jpg"}, {name:"바다 디자인",image:"./바다 배경.jpg"} ];
+  function show() {
+    const product = products[index];
+    $("shopPreviewSwatch").style.background = product.image ? 'url("' + product.image + '") center / cover' : "linear-gradient(120deg," + product.colors + ")";
+    $("shopPreviewName").textContent = product.name + " · " + (index+1) + " / " + products.length;
+  }
+  $("nextShopPreview").onclick = () => { index = (index+1) % products.length; show(); };
+  $("closeShopPreview").onclick = () => dialog.close();
+  show();
+  dialog.showModal();
+}
+let rankExpiryTimer = null;
+let rankUserId = null;
+let rankState = null;
+let rankDialogMode = null;
+let rankBusy = false;
+let rankFocus = null;
+function updateRankUser(user) {
+  const id = user && !user.is_anonymous ? user.id : null;
+  if (id === rankUserId) return;
+  rankUserId = id;
+  rankState = null;
+  badgeState = null;
+  renderBadgeSettings();
+  if (id) setTimeout(() => { void refreshBadges(); }, 0);
+  $("rankOverlay").hidden = true;
+  renderRankShop();
+  if (id) setTimeout(() => { void refreshRank(); }, 0);
+}
+async function refreshRank() {
+  const id = rankUserId;
+  if (!id) { renderRankShop(); return; }
+  try {
+    const { data, error } = await client.rpc("rank_subscription_state");
+    if (error) throw error;
+    if (id !== rankUserId) return;
+    rankState = data;
+    void refreshBadges();
+    clearTimeout(rankExpiryTimer);
+    if (data?.active) {
+      const delay = Math.max(1000, Math.min(2147483647, Date.parse(data.expires_at) - Date.now() + 1000));
+      rankExpiryTimer = setTimeout(() => { void refreshRank(); },delay);
+    }
+    renderRankShop();
+  } catch {
+    if (id === rankUserId) $("rankStatus").textContent = "랭크 정보를 불러오지 못했어요. 구독 SQL 설정을 확인하세요.";
+  }
+}
+let rankIndex = 0;
+function updateRankSelection() {
+  const current = rankState?.active ? rankProducts.find(p => p.code === rankState.rank_code) : null;
+  const chosen = rankProducts[rankIndex];
+  $("rankPosition").textContent = (rankIndex + 1) + " / " + rankProducts.length;
+  $("rankPrev").disabled = rankIndex === 0;
+  $("rankNext").disabled = rankIndex === rankProducts.length - 1;
+  document.querySelectorAll(".rank-card-subscribe").forEach(button => {
+    const selected = current?.code === button.dataset.rank;
+    const canCancel = selected;
+    button.disabled = !rankUserId || !rankState || (Boolean(current) && !canCancel) || rankBusy;
+    button.textContent = canCancel ? "구독 취소" : selected ? "이용 중" : "정기구독";
+    button.onclick = () => canCancel ? openRankDialog("cancel") : openRankDialog("subscribe",rankProducts.find(p => p.code === button.dataset.rank));
+  });
+  $("cancelRankRenewal").hidden = true;
+}
+function moveRank(index, smooth = true) {
+  rankIndex = Math.max(0,Math.min(rankProducts.length - 1,index));
+  const track = $("rankItems");
+  track.scrollTo({ left:rankIndex * track.clientWidth, behavior:smooth ? "smooth" : "instant" });
+  updateRankSelection();
+}
+let rankArtSerial = 0;
+function rankIllustration(code) {
+  const art = document.createElement("span");
+  art.className = "rank-art";
+  art.setAttribute("aria-hidden","true");
+  if (code === "diamond") {
+    art.innerHTML = '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">' +
+      '<path d="M7 24 18 10h28l11 14-25 31Z" fill="var(--rank-color)" stroke="#c7f3ff" stroke-width="2" stroke-linejoin="round"/>' +
+      '<path d="M7 24h50L32 55Z" fill="#1675bc"/><path d="m18 10 6 14 8-14 8 14 6-14M7 24l17 0 8 31 8-31h17" fill="none" stroke="#d5f7ff" stroke-width="1.7"/>' +
+      '<path d="m24 24 8-14 8 14Z" fill="#b9efff"/><path d="m24 24 8 31 8-31Z" fill="#62c7ef"/></svg>';
+  } else {
+    const gradient = "rankMetal" + code + (++rankArtSerial);
+    art.innerHTML = '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">' +
+      '<defs><linearGradient id="' + gradient + '" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop stop-color="#fff" stop-opacity=".75"/><stop offset=".38" stop-color="var(--rank-color)"/>' +
+      '<stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient></defs>' +
+      '<circle cx="32" cy="32" r="27" fill="var(--rank-color)" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>' +
+      '<circle cx="32" cy="32" r="23" fill="url(#' + gradient + ')" stroke="#000" stroke-opacity=".35" stroke-width="2"/>' +
+      '<circle cx="32" cy="32" r="18" fill="none" stroke="#fff" stroke-opacity=".5"/>' +
+      '<path d="m32 17 4.6 9.5 10.5 1.5-7.6 7.4 1.8 10.5L32 41l-9.3 4.9 1.8-10.5-7.6-7.4 10.5-1.5Z" fill="#fff" fill-opacity=".8" stroke="#000" stroke-opacity=".25" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+  }
+  return art;
+}
+function canReportBug() {
+  return Boolean(rankUserId && rankState?.active && ["silver","gold","diamond"].includes(rankState.rank_code) && Date.parse(rankState.expires_at) > Date.now());
+}
+function renderRankShop() {
+  updateSplashAccess();
+  $("bugReportCard").hidden = !canReportBug();
+  const list = $("rankItems");
+  list.replaceChildren();
+  const current = rankState?.active ? rankProducts.find(p => p.code === rankState.rank_code) : null;
+  $("rankStatus").textContent = !rankUserId ? "구독하려면 로그인하세요." : current
+    ? current.name + " · " + new Date(rankState.expires_at).toLocaleString("ko-KR") +
+      "까지 · " + (rankState.auto_renew ? "자동 갱신 켜짐" : "자동 갱신 꺼짐")
+    : rankState ? "이용 중인 랭크가 없어요." : "랭크 정보를 불러오는 중이에요.";
+  rankProducts.forEach(product => {
+    const card = document.createElement("article");
+    card.className = "rank-card";
+    card.dataset.rank = product.code;
+    card.style.setProperty("--rank-color", product.color);
+    const title = document.createElement("h2");
+    title.textContent = product.name;
+    const price = document.createElement("p");
+    price.className = "rank-price";
+    price.textContent = product.price + "P / 30일";
+    const subscribe = document.createElement("button");
+    subscribe.type = "button";
+    subscribe.className = "rank-card-subscribe";
+    subscribe.dataset.rank = product.code;
+    subscribe.textContent = "정기구독";
+    subscribe.onclick = () => openRankDialog("subscribe",product);
+    card.append(rankIllustration(product.code),title);
+    if (product.code === "bronze") {
+      const benefits = document.createElement("div");
+      benefits.className = "rank-benefits";
+      const badge = document.createElement("div");
+      badge.className = "rank-benefit rank-benefit-badge";
+      const badgeText = document.createElement("span");
+      badgeText.textContent = "브론즈 전용 배지";
+      badge.append(rankIllustration("bronze"),badgeText);
+      const points = document.createElement("div");
+      points.className = "rank-benefit";
+      points.textContent = "✦ 제작 포인트 +10P";
+      const converter = document.createElement("div");
+      converter.className = "rank-benefit";
+      converter.textContent = "APK 변환기 기능 추가";
+      benefits.append(badge,points,converter);
+      card.append(benefits);
+    }
+    if (product.code === "silver") {
+      const benefits = document.createElement("div");
+      benefits.className = "rank-benefits";
+      const badge = document.createElement("div");
+      badge.className = "rank-benefit rank-benefit-badge";
+      const label = document.createElement("span");
+      label.textContent = "실버 전용 배지";
+      badge.append(rankIllustration("silver"),label);
+      ["✦ 제작 포인트 +50P / 30일", "APK 기능 추가", "버그 제보 기능"].forEach(text => {
+        const line = document.createElement("div");
+        line.className = "rank-benefit";
+        line.textContent = text;
+        benefits.append(line);
+      });
+      benefits.prepend(badge);
+      card.append(benefits);
+    }
+    if (product.code === "gold") {
+      const benefits = document.createElement("div");
+      benefits.className = "rank-benefits";
+      const badge = document.createElement("div");
+      badge.className = "rank-benefit rank-benefit-badge";
+      const label = document.createElement("span");
+      label.textContent = "골드 전용 배지";
+      badge.append(rankIllustration("gold"),label);
+      ["✦ 제작 포인트 +100P / 30일", "APK 기능 추가", "버그 제보 기능", "상점 미리보기 기능 추가"].forEach(text => {
+        const line = document.createElement("div");
+        line.className = "rank-benefit";
+        line.textContent = text;
+        benefits.append(line);
+      });
+      benefits.prepend(badge);
+      card.append(benefits);
+    }
+if (product.code === "diamond") {
+      const benefits = document.createElement("div");
+      benefits.className = "rank-benefits";
+      const badge = document.createElement("div");
+      badge.className = "rank-benefit rank-benefit-badge";
+      const label = document.createElement("span");
+      label.textContent = "다이아 전용 배지";
+      badge.append(rankIllustration("diamond"),label);
+      ["✦ 제작 포인트 +500P / 30일", "APK 기능 추가", "버그 제보 기능", "모든 미리보기 기능 추가"].forEach(text => {
+        const line = document.createElement("div");
+        line.className = "rank-benefit";
+        line.textContent = text;
+        benefits.append(line);
+      });
+      benefits.prepend(badge);
+      card.append(benefits);
+    }
+card.append(price,subscribe);
+    list.append(card);
+  });
+  updateRankSelection();
+  if (!$("rankPage").hidden) requestAnimationFrame(() => moveRank(rankIndex,false));
+}
+$("rankItems").addEventListener("scroll", () => {
+  const track = $("rankItems");
+  if (!track.clientWidth) return;
+  rankIndex = Math.max(0,Math.min(rankProducts.length - 1,Math.round(track.scrollLeft / track.clientWidth)));
+  updateRankSelection();
+}, { passive:true });
+$("rankPrev").onclick = () => moveRank(rankIndex - 1);
+$("rankNext").onclick = () => moveRank(rankIndex + 1);
+const rankTrack = $("rankItems");
+let rankDrag = null;
+rankTrack.addEventListener("pointerdown", event => {
+  if (event.pointerType !== "mouse" || event.button !== 0 || event.target.closest("button")) return;
+  rankDrag = { x:event.clientX, left:rankTrack.scrollLeft, id:event.pointerId };
+  rankTrack.setPointerCapture(event.pointerId);
+});
+rankTrack.addEventListener("pointermove", event => {
+  if (!rankDrag || event.pointerId !== rankDrag.id) return;
+  const dx = event.clientX - rankDrag.x;
+  if (Math.abs(dx) > 5) rankTrack.classList.add("dragging");
+  if (rankTrack.classList.contains("dragging")) rankTrack.scrollLeft = rankDrag.left - dx;
+});
+function finishRankDrag() {
+  if (!rankDrag) return;
+  rankDrag = null;
+  rankTrack.classList.remove("dragging");
+  moveRank(Math.round(rankTrack.scrollLeft / (rankTrack.clientWidth || 1)));
+}
+rankTrack.addEventListener("pointerup", finishRankDrag);
+rankTrack.addEventListener("pointercancel", finishRankDrag);
+rankTrack.addEventListener("lostpointercapture", finishRankDrag);
+$("openRankPage").onclick = () => navigate("rank");
+$("rankBack").onclick = () => navigate("shop");
+function openRankDialog(mode, product = null) {
+  rankDialogMode = { mode, product };
+  rankFocus = document.activeElement;
+  const cancel = mode === "cancel";
+  $("rankDialogTitle").textContent = cancel ? "구독 취소" : product.name + " 랭크 구독";
+  $("rankDialogDetail").textContent = cancel
+    ? "취소하면 랭크와 혜택이 즉시 종료돼요. 사용한 포인트는 환불되지 않으며 다른 랭크를 구독할 수 있어요."
+    : product.price + "P를 사용해 30일 동안 랭크를 이용해요. 자동 갱신을 켜면 만료 시 같은 포인트가 차감돼요.";
+  $("rankRenewLabel").hidden = cancel;
+  $("rankAutoRenew").checked = true;
+  $("rankDialogConfirm").textContent = cancel ? "구독 취소" : "구독하기";
+  $("rankDialogMessage").textContent = "";
+  $("rankOverlay").hidden = false;
+  $("rankDialogClose").focus();
+}
+function closeRankDialog() {
+  if (rankBusy) return;
+  $("rankOverlay").hidden = true;
+  rankDialogMode = null;
+  if (rankFocus?.isConnected) rankFocus.focus();
+}
+$("cancelRankRenewal").onclick = () => openRankDialog("cancel");
+$("rankDialogClose").onclick = closeRankDialog;
+$("rankOverlay").onclick = event => { if (event.target === $("rankOverlay")) closeRankDialog(); };
+document.addEventListener("keydown", event => {
+  if (!$("rankOverlay").hidden && event.key === "Escape") { event.preventDefault(); closeRankDialog(); }
+});
+$("rankDialogConfirm").onclick = async () => {
+  if (rankBusy || !rankDialogMode) return;
+  rankBusy = true;
+  $("rankDialogConfirm").disabled = true;
+  $("rankDialogClose").disabled = true;
+  $("rankDialogMessage").textContent = "처리 중이에요.";
+  try {
+    const { mode, product } = rankDialogMode;
+    const result = mode === "cancel"
+      ? await client.rpc("rank_cancel_renewal")
+      : await client.rpc("rank_subscribe",{ p_rank:product.code, p_auto_renew:$("rankAutoRenew").checked });
+    if (result.error) throw result.error;
+    rankState = result.data;
+    rankBusy = false;
+    closeRankDialog();
+    renderRankShop();
+    void refreshPoints();
+    void refreshRank();
+  } catch (error) {
+    $("rankDialogMessage").textContent = error.message || "처리하지 못했어요.";
+  } finally {
+    rankBusy = false;
+    $("rankDialogConfirm").disabled = false;
+    $("rankDialogClose").disabled = false;
+  }
+};
+
+let bugFocus = null;
+function closeBugReport() {
+  $("bugOverlay").hidden = true;
+  document.removeEventListener("keydown",bugKeys);
+  if (bugFocus?.isConnected) bugFocus.focus();
+}
+function bugKeys(event) {
+  if (event.key === "Escape") { event.preventDefault(); closeBugReport(); }
+}
+$("openBugReport").onclick = () => {
+  if (!canReportBug()) return;
+  bugFocus = document.activeElement;
+  $("bugMessage").textContent = rankUserId ? "" : "제보하려면 로그인하세요.";
+  $("sendBugReport").disabled = !rankUserId;
+  $("bugOverlay").hidden = false;
+  document.addEventListener("keydown",bugKeys);
+  $("bugText").focus();
+};
+$("closeBugReport").onclick = closeBugReport;
+$("bugOverlay").onclick = event => { if (event.target === $("bugOverlay")) closeBugReport(); };
+$("bugForm").onsubmit = async event => {
+  event.preventDefault();
+  const message = $("bugText").value.trim();
+  if (!canReportBug()) {
+    $("bugMessage").textContent = "실버 이상 구독이 필요해요.";
+    return;
+  }
+  if (message.length < 10) {
+    $("bugMessage").textContent = "로그인 후 10자 이상 입력하세요.";
+    return;
+  }
+  $("sendBugReport").disabled = true;
+  $("bugMessage").textContent = "보내는 중이에요.";
+  try {
+    const { error } = await client.rpc("submit_bug_report",{ p_message:message });
+    if (error) throw error;
+    $("bugForm").reset();
+    $("bugMessage").textContent = "제보를 보냈어요.";
+  } catch (error) {
+    $("bugMessage").textContent = error.message || "제보를 보내지 못했어요.";
+  } finally { $("sendBugReport").disabled = false; }
+};
+$("loadBugReports").onclick = async () => {
+  const list = $("adminBugReports");
+  list.textContent = "불러오는 중이에요.";
+  try {
+    const { data, error } = await client.rpc("admin_list_bug_reports");
+    if (error) throw error;
+    list.replaceChildren();
+    if (!data.length) { list.textContent = "접수된 제보가 없어요."; return; }
+    data.forEach(report => {
+      const row = document.createElement("div");
+      row.className = "admin-stat bug-report-row";
+      const date = document.createElement("small");
+      date.textContent = new Date(report.created_at).toLocaleString("ko-KR");
+      const text = document.createElement("p");
+      text.textContent = report.message;
+      const confirm = document.createElement("button");
+      confirm.type = "button";
+      confirm.className = "shop-action";
+      confirm.textContent = "확인";
+      const message = document.createElement("small");
+      message.setAttribute("role","status");
+      confirm.onclick = async () => {
+        confirm.disabled = true;
+        try {
+          const { error } = await client.rpc("admin_resolve_bug_report",{p_id:report.id});
+          if (error) throw error;
+          row.remove();
+          if (!list.querySelector(".bug-report-row")) list.textContent = "접수된 제보가 없어요.";
+        } catch (error) {
+          message.textContent = error.message || "처리하지 못했어요.";
+          confirm.disabled = false;
+        }
+      };
+      const heading = document.createElement("div");
+      heading.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;";
+      const author = document.createElement("strong");
+      author.textContent = report.display_name || "이름 없는 사용자";
+      heading.append(author);
+      const rank = rankProducts.find(p => p.code === report.badge);
+      if (rank) {
+        const badge = document.createElement("span");
+        badge.className = "badge-row-info";
+        badge.style.setProperty("--rank-color",rank.color);
+        const label = document.createElement("small");
+        label.textContent = rank.name + " 배지";
+        badge.append(rankIllustration(rank.code),label);
+        heading.append(badge);
+      }
+      row.append(heading,date,text,confirm,message);
+      list.append(row);
+    });
+  } catch (error) { list.textContent = error.message || "제보를 불러오지 못했어요."; }
+};
+
+let badgeState = null;
+let badgeSaving = false;
+function renderBadgeSettings() {
+  $("badgeSettings").hidden = !rankUserId;
+  const list = $("badgeList");
+  list.replaceChildren();
+  for (const code of badgeState?.owned || []) {
+    const product = rankProducts.find(p => p.code === code);
+    if (!product) continue;
+    const row = document.createElement("div");
+    row.className = "background-row";
+    const info = document.createElement("div");
+    info.className = "badge-row-info";
+    info.style.setProperty("--rank-color",product.color);
+    const name = document.createElement("span");
+    name.textContent = product.name + " 배지";
+    info.append(rankIllustration(code),name);
+    const active = badgeState.equipped === code;
+    const action = document.createElement(active ? "span" : "button");
+    action.className = active ? "background-current" : "shop-action";
+    action.textContent = active ? "적용 중" : "사용하기";
+    if (!active) {
+      action.type = "button";
+      action.disabled = badgeSaving;
+      action.onclick = () => { void saveRankBadge(code); };
+    }
+    row.append(info,action);
+    list.append(row);
+  }
+  if (badgeState && !badgeState.owned?.length) {
+    const empty = document.createElement("p");
+    empty.className = "help";
+    empty.textContent = "보유한 배지가 없어요.";
+    list.append(empty);
+  }
+  $("removeBadge").hidden = !badgeState?.equipped;
+  $("removeBadge").disabled = badgeSaving;
+  const product = rankProducts.find(p => p.code === badgeState?.equipped);
+  $("equippedBadgeLabel").hidden = !product;
+  const badgeLabel = $("equippedBadgeLabel");
+  badgeLabel.replaceChildren();
+  if (product) {
+    badgeLabel.classList.add("badge-row-info");
+    badgeLabel.style.setProperty("--rank-color",product.color);
+    const name = document.createElement("span");
+    name.textContent = product.name + " 배지";
+    badgeLabel.append(rankIllustration(product.code),name);
+  } else {
+    badgeLabel.classList.remove("badge-row-info");
+  }
+}
+async function refreshBadges() {
+  const id = rankUserId;
+  if (!id || badgeSaving) return;
+  try {
+    const { data,error } = await client.rpc("my_rank_badges");
+    if (id !== rankUserId) return;
+    if (error) throw error;
+    badgeState = data;
+    renderBadgeSettings();
+  } catch {
+    if (id === rankUserId) $("badgeMessage").textContent = "배지를 불러오지 못했어요. SQL 설정을 확인하세요.";
+  }
+}
+async function saveRankBadge(selected) {
+  if (!rankUserId || !badgeState || badgeSaving) return;
+  const id = rankUserId;
+  badgeSaving = true;
+  renderBadgeSettings();
+  try {
+    const { data,error } = await client.rpc("equip_rank_badge",{p_rank:selected});
+    if (id !== rankUserId) return;
+    if (error) throw error;
+    badgeState = data;
+    $("badgeMessage").textContent = selected ? "배지를 적용했어요." : "배지를 해제했어요.";
+  } catch (error) {
+    if (id === rankUserId) $("badgeMessage").textContent = error.message || "저장하지 못했어요.";
+  } finally {
+    badgeSaving = false;
+    renderBadgeSettings();
+  }
+}
+$("removeBadge").onclick = () => { void saveRankBadge(null); };
+let loginMode = "login";
+let loginFocus = null;
+$("openNameChange").onclick = async () => {
+  const { data } = await client.auth.getUser();
+  $("newDisplayName").value = data.user?.user_metadata?.display_name || "";
+  $("nameChangeMessage").textContent = "";
+  $("nameChangeDialog").showModal();
+};
+$("cancelNameChange").onclick = () => $("nameChangeDialog").close();
+$("nameChangeForm").onsubmit = async event => {
+  event.preventDefault();
+  const name = $("newDisplayName").value.trim();
+  if (!name || name.length > 32) {
+    $("nameChangeMessage").textContent = "이름을 1~32자로 입력하세요.";
+    return;
+  }
+  $("saveNameChange").disabled = true;
+  try {
+    const { data,error } = await client.auth.updateUser({data:{display_name:name}});
+    if (error) throw error;
+    showAccount(data.user);
+    $("nameChangeDialog").close();
+  } catch (error) {
+    $("nameChangeMessage").textContent = error.message || "변경하지 못했어요.";
+  } finally { $("saveNameChange").disabled = false; }
+};
+function showAccount(user) {
+  $("retryAccount").hidden = true;
+  const brandName = $("brandDisplayName");
+  const displayName = user && !user.is_anonymous ? user.user_metadata?.display_name || "" : "";
+  brandName.textContent = displayName;
+  brandName.hidden = !displayName;
+  updateRankUser(user);
+  const signedIn = Boolean(user && !user.is_anonymous);
+  $("nameChangeCard").hidden = !signedIn;
+  $("accountLabel").textContent = signedIn ? ((user.user_metadata?.display_name || user.email || "로그인됨") + (user.app_metadata?.app_role === "admin" ? " · 관리자" : "")) : "게스트로 이용 중";
+  $("openLogin").textContent = signedIn ? "로그아웃" : "로그인";
+  $("openLogin").dataset.signedIn = String(signedIn);
+  $("openSignup").hidden = signedIn;
+  $("adminCard").hidden = !(signedIn && user.app_metadata?.app_role === "admin");
+  if ($("adminCard").hidden) $("adminOverlay").hidden = true;
+}
+function setLoginMode(mode) {
+  loginMode = mode;
+  const signup = mode === "signup";
+  $("displayNameField").hidden = !signup;
+  $("displayName").required = signup;
+  $("loginTitle").textContent = signup ? "계정 만들기" : "로그인";
+  $("loginDescription").textContent = signup ? "이메일과 비밀번호를 입력해 계정을 만드세요." : "이메일과 비밀번호로 계정에 로그인하세요.";
+  $("submitLogin").textContent = signup ? "계정 만들기" : "로그인";
+  $("switchLogin").textContent = signup ? "로그인으로 돌아가기" : "계정 만들기";
+  $("loginPassword").autocomplete = signup ? "new-password" : "current-password";
+  $("loginMessage").textContent = "";
+}
+function closeLoginDialog() {
+  $("loginOverlay").hidden = true;
+  $("loginForm").reset();
+  document.removeEventListener("keydown", loginKeys);
+  if (loginFocus?.isConnected) loginFocus.focus();
+}
+function loginKeys(event) {
+  if (event.key === "Escape") { event.preventDefault(); closeLoginDialog(); }
+}
+$("openLogin").onclick = async () => {
+  if ($("openLogin").dataset.signedIn === "true") {
+    const { error } = await client.auth.signOut();
+    if (error) { $("accountLabel").textContent = error.message; return; }
+    pointsState = null;
+    showAccount(null);
+    void refreshPoints();
+    return;
+  }
+  loginFocus = document.activeElement;
+  setLoginMode("login");
+  $("loginOverlay").hidden = false;
+  document.addEventListener("keydown", loginKeys);
+  $("loginEmail").focus();
+};
+$("openSignup").onclick = () => {
+  loginFocus = document.activeElement;
+  setLoginMode("signup");
+  $("loginOverlay").hidden = false;
+  document.addEventListener("keydown", loginKeys);
+  $("loginEmail").focus();
+};
+$("closeLogin").onclick = closeLoginDialog;
+$("loginOverlay").onclick = event => {
+  if (event.target === $("loginOverlay")) closeLoginDialog();
+};
+$("switchLogin").onclick = () => setLoginMode(loginMode === "login" ? "signup" : "login");
+$("loginForm").onsubmit = async event => {
+  event.preventDefault();
+  const email = $("loginEmail").value.trim();
+  const password = $("loginPassword").value;
+  const displayName = $("displayName").value.trim();
+  if (loginMode === "signup" && !displayName) { $("loginMessage").textContent = "표시이름을 입력하세요."; return; }
+  $("submitLogin").disabled = true;
+  $("loginMessage").textContent = "처리 중이에요.";
+  try {
+    let result;
+    if (loginMode === "signup") {
+      const current = await client.auth.getSession();
+      result = current.data.session?.user?.is_anonymous
+        ? await client.auth.updateUser({ email, password, data: { display_name: displayName } })
+        : await client.auth.signUp({ email, password, options: { data: { display_name: displayName } } });
+    } else {
+      result = await client.auth.signInWithPassword({ email, password });
+    }
+    if (result.error) throw result.error;
+    if (loginMode === "signup" && result.data.user?.is_anonymous) {
+      $("loginMessage").textContent = "이메일 확인 안내를 확인해 주세요. 인증 후 로그인할 수 있어요.";
+      return;
+    }
+    showAccount(result.data.user);
+    pointsState = null;
+    closeLoginDialog();
+    void refreshPoints();
+  } catch (error) {
+    $("loginMessage").textContent = error.message || "로그인하지 못했어요.";
+  } finally {
+    $("submitLogin").disabled = false;
+  }
+};
+client.auth.onAuthStateChange((_event, session) => {
+  showAccount(session?.user);
+  setTimeout(() => { void syncCloudProjects(session?.user); }, 0);
+});
+let accountLoadVersion = 0;
+async function loadAccount() {
+  const version = ++accountLoadVersion;
+  let timer;
+  try {
+    const result = await Promise.race([
+      client.auth.getSession(),
+      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("timeout")), 8000); })
+    ]);
+    if (version !== accountLoadVersion) return;
+    if (result.error) throw result.error;
+    showAccount(result.data.session?.user);
+    void syncCloudProjects(result.data.session?.user);
+  } catch {
+    if (version !== accountLoadVersion) return;
+    $("accountLabel").textContent = "로그인 상태를 확인하지 못했어요.";
+    $("retryAccount").hidden = false;
+  } finally { clearTimeout(timer); }
+}
+$("retryAccount").onclick = () => { $("retryAccount").hidden = true; void loadAccount(); };
+void loadAccount();
+renderRankShop();
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) void refreshRank();
+});
+setInterval(() => { if (!document.hidden && rankUserId) void refreshRank(); }, 60000);
 renderRoute();
 void refreshPoints();
 </script>
+
+<dialog id="shopPreviewDialog" class="purchase-dialog"><h2>상점 미리보기</h2><div id="shopPreviewSwatch" style="height:220px;border-radius:14px"></div><p id="shopPreviewName"></p><button class="shop-action" id="nextShopPreview" type="button">다음 디자인</button><button class="shop-action" id="closeShopPreview" type="button">닫기</button></dialog>
 
 </body>
 </html>
