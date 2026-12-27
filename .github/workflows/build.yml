@@ -29,6 +29,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Get the code
         uses: actions/checkout@v4
@@ -54,7 +55,12 @@ jobs:
           HTML_PATH: ${{ inputs.html_path }}
         run: |
           python3 - <<'PY'
-          import os, shutil, io, urllib.parse, urllib.request, zipfile
+          import os
+          import shutil
+          import io
+          import urllib.parse
+          import urllib.request
+          import zipfile
           from pathlib import Path, PurePosixPath
 
           base = os.environ["SUPABASE_URL"].rstrip("/")
@@ -138,20 +144,14 @@ jobs:
           app = tree.getroot().find("application")
 
           if app is None:
-              raise ValueError("AndroidManifest에 application이 없어요.")
+              raise ValueError("AndroidManifest application missing")
 
           app.set("{" + android + "}label", "@string/generated_app_label")
-
-          tree.write(
-              manifest,
-              encoding="utf-8",
-              xml_declaration=True
-          )
+          tree.write(manifest, encoding="utf-8", xml_declaration=True)
 
           name = os.environ["APP_NAME"].strip()
-
           if not name:
-              raise ValueError("앱 이름이 비어 있어요.")
+              raise ValueError("App name missing")
 
           escaped = (
               name.replace("\\", "\\\\")
@@ -163,12 +163,8 @@ jobs:
           label = ET.SubElement(
               resources,
               "string",
-              {
-                  "name": "generated_app_label",
-                  "formatted": "false"
-              }
+              {"name": "generated_app_label", "formatted": "false"}
           )
-
           label.text = '"' + escaped + '"'
 
           folder = Path("app/src/main/res/values")
@@ -192,17 +188,17 @@ jobs:
           /tmp/icon-venv/bin/pip install Pillow
 
           /tmp/icon-venv/bin/python - <<'PY'
-          import io, os, re, urllib.parse, urllib.request
+          import io
+          import os
+          import xml.etree.ElementTree as ET
+          import urllib.parse
+          import urllib.request
           from pathlib import Path
           from PIL import Image, ImageOps
 
           base = os.environ["SUPABASE_URL"].rstrip("/")
           key = os.environ["SUPABASE_SECRET_KEY"]
-
-          path = urllib.parse.quote(
-              os.environ["ICON_PATH"],
-              safe="/"
-          )
+          path = urllib.parse.quote(os.environ["ICON_PATH"], safe="/")
 
           request = urllib.request.Request(
               f"{base}/storage/v1/object/html-files/{path}",
@@ -216,15 +212,13 @@ jobs:
               data = response.read(5 * 1024 * 1024 + 1)
 
           if len(data) > 5 * 1024 * 1024:
-              raise ValueError("아이콘은 최대 5MB예요.")
+              raise ValueError("Icon exceeds 5 MB")
 
           with Image.open(io.BytesIO(data)) as source:
               if source.format not in ("PNG", "JPEG", "WEBP"):
-                  raise ValueError("이미지를 확인하세요.")
-
+                  raise ValueError("Unsupported image format")
               if source.width * source.height > 25000000:
-                  raise ValueError("이미지 해상도가 너무 커요.")
-
+                  raise ValueError("Image too large")
               image = ImageOps.exif_transpose(source).convert("RGBA")
 
           for size, density in [
@@ -238,44 +232,29 @@ jobs:
               folder.mkdir(parents=True, exist_ok=True)
 
               fitted = ImageOps.contain(
-                  image,
-                  (size, size),
-                  Image.Resampling.LANCZOS
+                  image, (size, size), Image.Resampling.LANCZOS
               )
-
-              canvas = Image.new(
-                  "RGBA",
-                  (size, size),
-                  (0, 0, 0, 0)
-              )
-
+              canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
               canvas.alpha_composite(
                   fitted,
-                  (
-                      (size - fitted.width) // 2,
-                      (size - fitted.height) // 2
-                  )
+                  ((size - fitted.width)//2, (size - fitted.height)//2)
               )
-
               canvas.save(folder / "selected_app_icon.png")
 
+          android = "http://schemas.android.com/apk/res/android"
+          ET.register_namespace("android", android)
+          ET.register_namespace("tools", "http://schemas.android.com/tools")
+
           manifest = Path("app/src/main/AndroidManifest.xml")
-          xml = manifest.read_text()
+          tree = ET.parse(manifest)
+          app = tree.getroot().find("application")
 
-          xml = re.sub(
-              r'\s+android:(?:icon|roundIcon)="[^"]*"',
-              "",
-              xml
-          )
+          if app is None:
+              raise ValueError("Application missing")
 
-          xml = xml.replace(
-              "<application",
-              '<application android:icon="@mipmap/selected_app_icon" '
-              'android:roundIcon="@mipmap/selected_app_icon"',
-              1
-          )
-
-          manifest.write_text(xml)
+          app.set("{" + android + "}icon", "@mipmap/selected_app_icon")
+          app.set("{" + android + "}roundIcon", "@mipmap/selected_app_icon")
+          tree.write(manifest, encoding="utf-8", xml_declaration=True)
           PY
 
       - name: Restore fixed signing key
@@ -327,32 +306,70 @@ jobs:
           apk="app/build/outputs/apk/debug/app-debug.apk"
           key="$HOME/.android/debug.keystore"
           signed="$RUNNER_TEMP/fixed-signed.apk"
+          cert="$RUNNER_TEMP/fixed-cert.der"
 
           "$tools_dir/apksigner" sign \
             --ks "$key" \
             --ks-key-alias androiddebugkey \
             --ks-pass pass:android \
             --key-pass pass:android \
+            --v4-signing-enabled false \
             --out "$signed" \
             "$apk"
 
-          "$tools_dir/apksigner" verify "$signed"
-
-          expected=$(keytool -exportcert \
+          keytool -exportcert \
             -keystore "$key" \
             -storepass android \
             -alias androiddebugkey \
-            | openssl dgst -sha256 \
-            | awk '{print $NF}')
+            -file "$cert"
 
-          actual=$("$tools_dir/apksigner" verify \
-            --print-certs "$signed" \
-            | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+          export CERT_FILE="$cert"
+          export SIGNED_APK="$signed"
+          export APKSIGNER="$tools_dir/apksigner"
 
-          if [ -z "$actual" ] || [ "$expected" != "$actual" ]; then
-            echo "Fixed certificate verification failed."
-            exit 1
-          fi
+          python3 - <<'PY'
+          import os
+          import re
+          import base64
+          import hashlib
+          import subprocess
+          from pathlib import Path
+
+          result = subprocess.run(
+              [
+                  os.environ["APKSIGNER"],
+                  "verify",
+                  "--print-certs-pem",
+                  os.environ["SIGNED_APK"]
+              ],
+              capture_output=True,
+              text=True,
+              check=True
+          )
+
+          certificates = re.findall(
+              r"-----BEGIN CERTIFICATE-----\s*(.*?)\s*-----END CERTIFICATE-----",
+              result.stdout + "\n" + result.stderr,
+              re.DOTALL
+          )
+
+          if not certificates:
+              raise ValueError("APK certificate was not found")
+
+          expected = Path(os.environ["CERT_FILE"]).read_bytes()
+          actual = base64.b64decode(
+              re.sub(r"\s+", "", certificates[0]),
+              validate=True
+          )
+
+          print("Fixed key SHA256:", hashlib.sha256(expected).hexdigest())
+          print("APK signer SHA256:", hashlib.sha256(actual).hexdigest())
+
+          if actual != expected:
+              raise ValueError("APK certificate differs from fixed key")
+
+          print("Fixed signing certificate verified.")
+          PY
 
           mv "$signed" "$apk"
 
@@ -362,6 +379,7 @@ jobs:
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
           JOB_ID: ${{ inputs.job_id }}
         run: |
+          set -euo pipefail
           APK="app/build/outputs/apk/debug/app-debug.apk"
 
           curl --fail-with-body -X POST \
