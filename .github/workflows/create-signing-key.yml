@@ -1,0 +1,52 @@
+name: Create fixed signing key
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: create-signing-key
+  cancel-in-progress: false
+
+jobs:
+  create:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Create encrypted key
+        env:
+          PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          set -euo pipefail
+
+          test -n "$PASSWORD" || { echo "Missing password"; exit 1; }
+          test ! -e signing/debug.keystore.enc || { echo "Key already exists"; exit 1; }
+
+          keytool -genkeypair \
+            -keystore "$RUNNER_TEMP/debug.keystore" \
+            -storetype JKS -storepass android \
+            -keypass android -alias androiddebugkey \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
+          mkdir -p signing
+          openssl enc -aes-256-cbc -salt -pbkdf2 -iter 600000 \
+            -pass env:PASSWORD \
+            -in "$RUNNER_TEMP/debug.keystore" \
+            -out signing/debug.keystore.enc
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add signing/debug.keystore.enc
+          git commit -m "Store encrypted Android signing key"
+          git push origin HEAD:main
