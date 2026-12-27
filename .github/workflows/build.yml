@@ -29,7 +29,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Get the code
         uses: actions/checkout@v4
@@ -100,6 +99,7 @@ jobs:
                       indexes,
                       key=lambda n: len(PurePosixPath(n).parts)
                   )
+
                   root = PurePosixPath(index).parent
 
                   for name in files:
@@ -140,10 +140,7 @@ jobs:
           if app is None:
               raise ValueError("AndroidManifest에 application이 없어요.")
 
-          app.set(
-              "{" + android + "}label",
-              "@string/generated_app_label"
-          )
+          app.set("{" + android + "}label", "@string/generated_app_label")
 
           tree.write(
               manifest,
@@ -171,6 +168,7 @@ jobs:
                   "formatted": "false"
               }
           )
+
           label.text = '"' + escaped + '"'
 
           folder = Path("app/src/main/res/values")
@@ -200,6 +198,7 @@ jobs:
 
           base = os.environ["SUPABASE_URL"].rstrip("/")
           key = os.environ["SUPABASE_SECRET_KEY"]
+
           path = urllib.parse.quote(
               os.environ["ICON_PATH"],
               safe="/"
@@ -228,19 +227,14 @@ jobs:
 
               image = ImageOps.exif_transpose(source).convert("RGBA")
 
-          densities = [
+          for size, density in [
               (48, "mdpi"),
               (72, "hdpi"),
               (96, "xhdpi"),
               (144, "xxhdpi"),
-              (192, "xxxhdpi"),
-          ]
-
-          for size, density in densities:
-              folder = (
-                  Path("app/src/main/res")
-                  / ("mipmap-" + density)
-              )
+              (192, "xxxhdpi")
+          ]:
+              folder = Path("app/src/main/res") / ("mipmap-" + density)
               folder.mkdir(parents=True, exist_ok=True)
 
               fitted = ImageOps.contain(
@@ -322,7 +316,7 @@ jobs:
             -PversionName="$VERSION_NAME" \
             -PversionCode="$VERSION_CODE"
 
-      - name: Verify APK signing certificate
+      - name: Sign and verify APK with fixed key
         run: |
           set -euo pipefail
 
@@ -330,21 +324,37 @@ jobs:
             -mindepth 1 -maxdepth 1 -type d \
             | sort -V | tail -1)
 
+          apk="app/build/outputs/apk/debug/app-debug.apk"
+          key="$HOME/.android/debug.keystore"
+          signed="$RUNNER_TEMP/fixed-signed.apk"
+
+          "$tools_dir/apksigner" sign \
+            --ks "$key" \
+            --ks-key-alias androiddebugkey \
+            --ks-pass pass:android \
+            --key-pass pass:android \
+            --out "$signed" \
+            "$apk"
+
+          "$tools_dir/apksigner" verify "$signed"
+
           expected=$(keytool -exportcert \
-            -keystore "$HOME/.android/debug.keystore" \
+            -keystore "$key" \
             -storepass android \
             -alias androiddebugkey \
             | openssl dgst -sha256 \
             | awk '{print $NF}')
 
-          actual=$("$tools_dir/apksigner" verify --print-certs \
-            app/build/outputs/apk/debug/app-debug.apk \
+          actual=$("$tools_dir/apksigner" verify \
+            --print-certs "$signed" \
             | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
 
           if [ -z "$actual" ] || [ "$expected" != "$actual" ]; then
-            echo "APK was not signed with the fixed key."
+            echo "Fixed certificate verification failed."
             exit 1
           fi
+
+          mv "$signed" "$apk"
 
       - name: Save APK in Supabase
         env:
