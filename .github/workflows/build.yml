@@ -64,7 +64,10 @@ jobs:
 
           request = urllib.request.Request(
               f"{base}/storage/v1/object/html-files/{encoded}",
-              headers={"apikey": key, "Authorization": f"Bearer {key}"},
+              headers={
+                  "apikey": key,
+                  "Authorization": f"Bearer {key}"
+              },
           )
 
           with urllib.request.urlopen(request) as response:
@@ -149,10 +152,11 @@ jobs:
 
           escaped = name.replace("\\", "\\\\").replace('"', '\\"').replace("'", "\\'")
           resources = ET.Element("resources")
-          label = ET.SubElement(resources, "string", {
-              "name": "generated_app_label",
-              "formatted": "false"
-          })
+          label = ET.SubElement(
+              resources,
+              "string",
+              {"name": "generated_app_label", "formatted": "false"}
+          )
           label.text = '"' + escaped + '"'
 
           folder = Path("app/src/main/res/values")
@@ -186,7 +190,10 @@ jobs:
 
           request = urllib.request.Request(
               f"{base}/storage/v1/object/html-files/{path}",
-              headers={"apikey": key, "Authorization": f"Bearer {key}"},
+              headers={
+                  "apikey": key,
+                  "Authorization": f"Bearer {key}"
+              },
           )
 
           with urllib.request.urlopen(request) as response:
@@ -196,8 +203,12 @@ jobs:
               raise ValueError("아이콘은 최대 5MB예요.")
 
           with Image.open(io.BytesIO(data)) as source:
-              if source.format not in ("PNG", "JPEG", "WEBP") or source.width * source.height > 25000000:
+              if (
+                  source.format not in ("PNG", "JPEG", "WEBP")
+                  or source.width * source.height > 25000000
+              ):
                   raise ValueError("이미지를 확인하세요.")
+
               image = ImageOps.exif_transpose(source).convert("RGBA")
 
           for size, density in [
@@ -213,10 +224,11 @@ jobs:
               fitted = ImageOps.contain(
                   image, (size, size), Image.Resampling.LANCZOS
               )
+
               canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
               canvas.alpha_composite(
                   fitted,
-                  ((size - fitted.width) // 2, (size - fitted.height) // 2)
+                  ((size-fitted.width)//2, (size-fitted.height)//2)
               )
               canvas.save(folder / "selected_app_icon.png")
 
@@ -276,40 +288,48 @@ jobs:
           signed="$RUNNER_TEMP/fixed-signed.apk"
 
           "$tools_dir/apksigner" sign \
-            --ks "$key" --ks-key-alias androiddebugkey \
-            --ks-pass pass:android --key-pass pass:android \
+            --ks "$key" \
+            --ks-key-alias androiddebugkey \
+            --ks-pass pass:android \
+            --key-pass pass:android \
             --out "$signed" "$apk"
 
           "$tools_dir/apksigner" verify "$signed"
 
-          keytool -exportcert -keystore "$key" -storepass android \
-            -alias androiddebugkey -file "$RUNNER_TEMP/expected.der"
+          keytool -exportcert \
+            -keystore "$key" \
+            -storepass android \
+            -alias androiddebugkey \
+            -file "$RUNNER_TEMP/expected.der"
 
-          "$tools_dir/apksigner" verify --print-certs "$signed" \
-            > "$RUNNER_TEMP/certs.txt"
+          "$tools_dir/apksigner" verify --print-certs-pem "$signed" \
+            > "$RUNNER_TEMP/certs.pem"
 
           python3 - <<'PY'
-          import hashlib, os, re
+          import os, re, ssl, hashlib
           from pathlib import Path
 
           temp = Path(os.environ["RUNNER_TEMP"])
-          expected = hashlib.sha256(
-              (temp / "expected.der").read_bytes()
-          ).hexdigest()
+          expected = (temp / "expected.der").read_bytes()
+          output = (temp / "certs.pem").read_text()
 
-          output = (temp / "certs.txt").read_text()
-
-          digests = re.findall(
-              r"^Signer #\d+ certificate SHA-256 digest:\s*([0-9a-fA-F:]+)\s*$",
-              output, re.MULTILINE
+          blocks = re.findall(
+              r"-----BEGIN CERTIFICATE-----.*?-----END CERTIFICATE-----",
+              output,
+              re.DOTALL
           )
 
-          digests = [value.replace(":", "").lower() for value in digests]
+          if not blocks:
+              raise SystemExit(
+                  "APK certificate PEM was not found in apksigner output."
+              )
 
-          if len(digests) != 1 or digests[0] != expected:
-              print("Expected certificate SHA-256:", expected)
-              print("APK certificate SHA-256:", digests or "not found")
-              raise SystemExit("Fixed certificate verification failed.")
+          actual = ssl.PEM_cert_to_DER_cert(blocks[0])
+
+          if actual != expected:
+              print("Expected SHA-256:", hashlib.sha256(expected).hexdigest())
+              print("APK SHA-256:", hashlib.sha256(actual).hexdigest())
+              raise SystemExit("Fixed certificate mismatch.")
 
           print("Fixed certificate verified.")
           PY
