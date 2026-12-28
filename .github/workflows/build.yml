@@ -64,10 +64,7 @@ jobs:
 
           request = urllib.request.Request(
               f"{base}/storage/v1/object/html-files/{encoded}",
-              headers={
-                  "apikey": key,
-                  "Authorization": f"Bearer {key}"
-              },
+              headers={"apikey": key, "Authorization": f"Bearer {key}"},
           )
 
           with urllib.request.urlopen(request) as response:
@@ -90,8 +87,7 @@ jobs:
 
                   pages = [
                       n for n in files
-                      if PurePosixPath(n).suffix.lower()
-                      in (".html", ".htm")
+                      if PurePosixPath(n).suffix.lower() in (".html", ".htm")
                   ]
 
                   if not pages:
@@ -100,8 +96,7 @@ jobs:
                   index = min(pages, key=lambda n: (
                       len(PurePosixPath(n).parts),
                       PurePosixPath(n).name.lower() != "index.html",
-                      n.lower(),
-                      n
+                      n.lower(), n
                   ))
 
                   root = PurePosixPath(index).parent
@@ -118,13 +113,10 @@ jobs:
                       target.parent.mkdir(parents=True, exist_ok=True)
                       target.write_bytes(archive.read(name))
 
-                  (assets / "index.html").write_bytes(
-                      archive.read(index)
-                  )
+                  (assets / "index.html").write_bytes(archive.read(index))
                   print("HTML entry:", index)
           else:
               (assets / "index.html").write_bytes(data)
-
           PY
 
       - name: Set Android app label
@@ -147,16 +139,8 @@ jobs:
           if app is None:
               raise ValueError("AndroidManifest에 application이 없어요.")
 
-          app.set(
-              "{" + android + "}label",
-              "@string/generated_app_label"
-          )
-
-          tree.write(
-              manifest,
-              encoding="utf-8",
-              xml_declaration=True
-          )
+          app.set("{" + android + "}label", "@string/generated_app_label")
+          tree.write(manifest, encoding="utf-8", xml_declaration=True)
 
           name = os.environ["APP_NAME"].strip()
 
@@ -164,13 +148,11 @@ jobs:
               raise ValueError("앱 이름이 비어 있어요.")
 
           escaped = name.replace("\\", "\\\\").replace('"', '\\"').replace("'", "\\'")
-
           resources = ET.Element("resources")
-          label = ET.SubElement(
-              resources,
-              "string",
-              {"name": "generated_app_label", "formatted": "false"}
-          )
+          label = ET.SubElement(resources, "string", {
+              "name": "generated_app_label",
+              "formatted": "false"
+          })
           label.text = '"' + escaped + '"'
 
           folder = Path("app/src/main/res/values")
@@ -204,10 +186,7 @@ jobs:
 
           request = urllib.request.Request(
               f"{base}/storage/v1/object/html-files/{path}",
-              headers={
-                  "apikey": key,
-                  "Authorization": f"Bearer {key}"
-              },
+              headers={"apikey": key, "Authorization": f"Bearer {key}"},
           )
 
           with urllib.request.urlopen(request) as response:
@@ -217,12 +196,8 @@ jobs:
               raise ValueError("아이콘은 최대 5MB예요.")
 
           with Image.open(io.BytesIO(data)) as source:
-              if (
-                  source.format not in ("PNG", "JPEG", "WEBP")
-                  or source.width * source.height > 25000000
-              ):
+              if source.format not in ("PNG", "JPEG", "WEBP") or source.width * source.height > 25000000:
                   raise ValueError("이미지를 확인하세요.")
-
               image = ImageOps.exif_transpose(source).convert("RGBA")
 
           for size, density in [
@@ -236,43 +211,24 @@ jobs:
               folder.mkdir(parents=True, exist_ok=True)
 
               fitted = ImageOps.contain(
-                  image,
-                  (size, size),
-                  Image.Resampling.LANCZOS
+                  image, (size, size), Image.Resampling.LANCZOS
               )
-
-              canvas = Image.new(
-                  "RGBA",
-                  (size, size),
-                  (0, 0, 0, 0)
-              )
-
+              canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
               canvas.alpha_composite(
                   fitted,
-                  (
-                      (size - fitted.width) // 2,
-                      (size - fitted.height) // 2
-                  )
+                  ((size - fitted.width) // 2, (size - fitted.height) // 2)
               )
-
               canvas.save(folder / "selected_app_icon.png")
 
           manifest = Path("app/src/main/AndroidManifest.xml")
           xml = manifest.read_text()
-
-          xml = re.sub(
-              r'\s+android:(?:icon|roundIcon)="[^"]*"',
-              "",
-              xml
-          )
-
+          xml = re.sub(r'\s+android:(?:icon|roundIcon)="[^"]*"', "", xml)
           xml = xml.replace(
               "<application",
               '<application android:icon="@mipmap/selected_app_icon" '
               'android:roundIcon="@mipmap/selected_app_icon"',
               1
           )
-
           manifest.write_text(xml)
           PY
 
@@ -281,11 +237,7 @@ jobs:
           PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
         run: |
           set -euo pipefail
-
-          test -n "$PASSWORD" || {
-            echo "Missing SIGNING_PASSWORD"
-            exit 1
-          }
+          test -n "$PASSWORD" || { echo "Missing SIGNING_PASSWORD"; exit 1; }
 
           mkdir -p "$HOME/.android"
 
@@ -296,10 +248,8 @@ jobs:
 
           chmod 600 "$HOME/.android/debug.keystore"
 
-          keytool -list \
-            -keystore "$HOME/.android/debug.keystore" \
-            -storepass android \
-            -alias androiddebugkey > /dev/null
+          keytool -list -keystore "$HOME/.android/debug.keystore" \
+            -storepass android -alias androiddebugkey > /dev/null
 
       - name: Build APK
         env:
@@ -326,28 +276,43 @@ jobs:
           signed="$RUNNER_TEMP/fixed-signed.apk"
 
           "$tools_dir/apksigner" sign \
-            --ks "$key" \
-            --ks-key-alias androiddebugkey \
-            --ks-pass pass:android \
-            --key-pass pass:android \
+            --ks "$key" --ks-key-alias androiddebugkey \
+            --ks-pass pass:android --key-pass pass:android \
             --out "$signed" "$apk"
 
           "$tools_dir/apksigner" verify "$signed"
 
-          expected=$(keytool -exportcert \
-            -keystore "$key" \
-            -storepass android \
-            -alias androiddebugkey \
-            | openssl dgst -sha256 | awk '{print $NF}')
+          keytool -exportcert -keystore "$key" -storepass android \
+            -alias androiddebugkey -file "$RUNNER_TEMP/expected.der"
 
-          actual=$("$tools_dir/apksigner" verify \
-            --print-certs "$signed" \
-            | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+          "$tools_dir/apksigner" verify --print-certs "$signed" \
+            > "$RUNNER_TEMP/certs.txt"
 
-          if [ -z "$actual" ] || [ "$expected" != "$actual" ]; then
-            echo "Fixed certificate verification failed."
-            exit 1
-          fi
+          python3 - <<'PY'
+          import hashlib, os, re
+          from pathlib import Path
+
+          temp = Path(os.environ["RUNNER_TEMP"])
+          expected = hashlib.sha256(
+              (temp / "expected.der").read_bytes()
+          ).hexdigest()
+
+          output = (temp / "certs.txt").read_text()
+
+          digests = re.findall(
+              r"^Signer #\d+ certificate SHA-256 digest:\s*([0-9a-fA-F:]+)\s*$",
+              output, re.MULTILINE
+          )
+
+          digests = [value.replace(":", "").lower() for value in digests]
+
+          if len(digests) != 1 or digests[0] != expected:
+              print("Expected certificate SHA-256:", expected)
+              print("APK certificate SHA-256:", digests or "not found")
+              raise SystemExit("Fixed certificate verification failed.")
+
+          print("Fixed certificate verified.")
+          PY
 
           mv "$signed" "$apk"
 
