@@ -1864,14 +1864,20 @@ async function readResponse(response) {
   return data;
 }
 
-function makeApkFilename(appName) {
-  const safeName = appName
+function makeApkFilename(appName, versionName) {
+  const safeName = String(appName || "")
     .replace(/[\\/:*?"<>|\x00-\x1f]/g, "_")
     .trim()
     .replace(/\.apk$/i, "")
     .slice(0, 80);
 
-  return (safeName || "앱") + ".apk";
+  const safeVersion = String(versionName || "")
+    .trim()
+    .replace(/^v(?=\d)/i, "")
+    .replace(/[\\/:*?"<>|\x00-\x1f]/g, "_")
+    .slice(0, 40);
+
+  return (safeName || "앱") + "-v" + safeVersion + ".apk";
 }
 
 $("buildButton").onclick = async () => {
@@ -2012,7 +2018,7 @@ $("buildButton").onclick = async () => {
 
         status("APK가 완성됐어요.");
 
-        const filename = makeApkFilename(appName);
+        const filename = makeApkFilename(appName, versionName);
         const downloadUrl = new URL(state.download_url);
 
         downloadUrl.searchParams.set("download", filename);
